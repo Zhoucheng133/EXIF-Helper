@@ -13,6 +13,7 @@ import 'inspector.dart';
 import 'photo.dart';
 import 'preview.dart';
 import 'settings.dart';
+import 'window_bar.dart';
 
 class Workspace extends StatefulWidget {
   const Workspace({
@@ -380,7 +381,7 @@ class _WorkspaceState extends State<Workspace> {
     );
   }
 
-  Widget _header(bool compact, double width) {
+  Widget _mobileHeader(bool compact, double width) {
     final tiny = width < 810;
     return SizedBox(
       height: compact ? 56 : 74,
@@ -470,6 +471,7 @@ class _WorkspaceState extends State<Workspace> {
     final compact =
         size.maxWidth < 600 ||
         (size.maxWidth < 815 && screen.height > screen.width * .7);
+    final windowed = desktop && !compact;
     final item = photo;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final panel = item == null
@@ -483,6 +485,7 @@ class _WorkspaceState extends State<Workspace> {
             onPlace: _lookup,
             locating: locating,
             error: geoError,
+            windowed: windowed,
             compact: compact,
           );
     final preview = item == null
@@ -498,35 +501,66 @@ class _WorkspaceState extends State<Workspace> {
             overlay: mark.overlay,
             compact: compact,
           );
+    final body = AbsorbPointer(
+      absorbing: busy,
+      child: Column(
+        children: [
+          if (!windowed) _mobileHeader(compact, size.maxWidth),
+          if (busy)
+            const LinearProgressIndicator(minHeight: 2)
+          else
+            const Divider(),
+          if (item == null)
+            Expanded(child: preview)
+          else if (compact) ...[
+            if (!keyboard)
+              SizedBox(height: min(size.maxHeight * .415, 440), child: preview),
+            Padding(padding: const EdgeInsets.all(10), child: _tabs(true)),
+            const Divider(),
+            Expanded(child: panel),
+          ] else
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: preview),
+                  VerticalDivider(width: 1, color: context.border),
+                  SizedBox(
+                    width: (size.maxWidth * .305).clamp(
+                      windowed ? 350 : 335,
+                      394,
+                    ),
+                    child: windowed
+                        ? Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: _tabs(true),
+                              ),
+                              const Divider(),
+                              Expanded(child: panel),
+                            ],
+                          )
+                        : panel,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!windowed) return body;
+    // Keep dragging and the window controls available during file operations.
     return Column(
       children: [
-        _header(compact, size.maxWidth),
-        const Divider(),
-        if (item == null)
-          Expanded(child: preview)
-        else if (compact) ...[
-          if (!keyboard)
-            SizedBox(height: min(size.maxHeight * .415, 440), child: preview),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-            child: _tabs(true),
-          ),
-          const Divider(),
-          Expanded(child: panel),
-        ] else
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: preview),
-                VerticalDivider(width: 1, color: context.border),
-                SizedBox(
-                  width: (size.maxWidth * .305).clamp(335, 394),
-                  child: panel,
-                ),
-              ],
-            ),
-          ),
+        const WindowBar(),
+        DocumentToolbar(
+          photo: item,
+          onOpen: busy ? null : _open,
+          onSettings: busy ? null : _settings,
+          onExport: busy || item == null || locating ? null : _save,
+        ),
+        Expanded(child: body),
       ],
     );
   }
@@ -536,18 +570,8 @@ class _WorkspaceState extends State<Workspace> {
     Widget content = Stack(
       children: [
         Positioned.fill(
-          child: AbsorbPointer(
-            absorbing: busy,
-            child: LayoutBuilder(builder: (_, size) => _workspace(size)),
-          ),
+          child: LayoutBuilder(builder: (_, size) => _workspace(size)),
         ),
-        if (busy)
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: LinearProgressIndicator(minHeight: 2),
-          ),
         if (dragging)
           Positioned.fill(
             child: IgnorePointer(

@@ -30,13 +30,14 @@ class Inspector extends StatelessWidget {
     required this.locating,
     required this.error,
     required this.compact,
+    required this.windowed,
   });
   final Photo photo;
   final Tool tool;
   final Watermark mark;
   final VoidCallback refresh, edit;
   final ValueChanged<bool> onPlace;
-  final bool locating, compact;
+  final bool locating, compact, windowed;
   final GeoError? error;
 
   @override
@@ -49,7 +50,7 @@ class Inspector extends StatelessWidget {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
         compact ? 18 : 24,
-        compact ? 8 : 17,
+        compact || windowed ? 8 : 17,
         compact ? 18 : 24,
         24,
       ),
@@ -68,7 +69,7 @@ class Inspector extends StatelessWidget {
                       photo: photo,
                       overlay: overlay,
                       dark: mark.dark,
-                      compact: compact,
+                      imageHeight: compact ? 55 : (windowed ? 70 : 78),
                       selected: overlay == mark.overlay,
                       onTap: () {
                         mark.overlay = overlay;
@@ -79,7 +80,7 @@ class Inspector extends StatelessWidget {
               ],
             ),
             if (!mark.overlay) ...[
-              const SizedBox(height: 18),
+              SizedBox(height: windowed ? 12 : 18),
               Row(
                 children: [
                   Expanded(
@@ -104,7 +105,7 @@ class Inspector extends StatelessWidget {
                 ],
               ),
             ],
-            const Divider(height: 35),
+            Divider(height: windowed ? 24 : 35),
             Section(
               context.tr('fields'),
               trailing: TextButton(
@@ -136,6 +137,7 @@ class Inspector extends StatelessWidget {
             const SizedBox(height: 4),
             for (final key in fields)
               _Field(
+                dense: windowed,
                 name: key,
                 value: key == 'gps' && mark.place != null
                     ? mark.place!
@@ -236,7 +238,7 @@ class Inspector extends StatelessWidget {
                 style: TextStyle(color: context.subtle),
               ),
             for (final key in available)
-              _Field(name: key, value: photo.display(key)),
+              _Field(name: key, value: photo.display(key), dense: windowed),
           ],
         ],
       ),
@@ -286,12 +288,14 @@ class _Attribution extends StatelessWidget {
 
 class _Field extends StatelessWidget {
   const _Field({
+    required this.dense,
     required this.name,
     required this.value,
     this.checked,
     this.onTap,
   });
   final String name, value;
+  final bool dense;
   final bool? checked;
   final VoidCallback? onTap;
 
@@ -308,7 +312,7 @@ class _Field extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 43),
+          constraints: BoxConstraints(minHeight: dense ? 40 : 43),
           child: Row(
             children: [
               Icon(icons[name], size: 18, color: ink),
@@ -376,10 +380,11 @@ class _StyleTile extends StatelessWidget {
     required this.dark,
     required this.selected,
     required this.onTap,
-    required this.compact,
+    required this.imageHeight,
   });
   final Photo photo;
-  final bool overlay, dark, selected, compact;
+  final double imageHeight;
+  final bool overlay, dark, selected;
   final VoidCallback onTap;
 
   @override
@@ -407,7 +412,7 @@ class _StyleTile extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(7),
                 child: SizedBox(
-                  height: compact ? 55 : 78,
+                  height: imageHeight,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

@@ -17,6 +17,8 @@ Future<void> main() async {
       minimumSize: Size(840, 600),
       center: true,
       title: 'EXIF Helper',
+      titleBarStyle: TitleBarStyle.hidden,
+      windowButtonVisibility: true,
     );
     windowManager.waitUntilReadyToShow(options, () async {
       await windowManager.show();

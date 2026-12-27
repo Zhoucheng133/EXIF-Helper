@@ -4,8 +4,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../i18n/strings.dart';
+import '../services/photo_files.dart';
 import 'design.dart';
 import 'photo.dart';
+import 'window_bar.dart';
 
 class PhotoCanvas extends StatefulWidget {
   const PhotoCanvas({
@@ -236,6 +238,8 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
     final compact = widget.compact;
     final photo = widget.photo;
     final margin = compact ? 12.0 : 32.0;
+    final showFileInfo = !desktop && !compact && !widget.fullscreen;
+    final top = compact && !widget.fullscreen ? 10.0 : margin;
     return ColoredBox(
       color: widget.fullscreen ? Colors.black : context.canvas,
       child: Stack(
@@ -247,11 +251,7 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   margin,
-                  widget.fullscreen
-                      ? margin
-                      : compact
-                      ? 10
-                      : 68,
+                  showFileInfo ? 68 : top,
                   margin,
                   compact ? 68 : 94,
                 ),
@@ -259,7 +259,14 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
               ),
             ),
           ),
-          if (!compact && !widget.fullscreen)
+          if (desktop && widget.fullscreen)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: WindowBar.preview(),
+            ),
+          if (showFileInfo)
             Positioned(
               left: 28,
               right: 28,
