@@ -26,6 +26,10 @@ ThemeData studioTheme(Brightness brightness) {
     fontFamily: 'PuHui',
     iconTheme: IconThemeData(color: colors.onSurface, size: 20),
     splashFactory: InkSparkle.splashFactory,
+    listTileTheme: const ListTileThemeData(
+      mouseCursor: WidgetStatePropertyAll(SystemMouseCursors.basic),
+      contentPadding: EdgeInsets.symmetric(horizontal: 12),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: const Color(0xff595be3),

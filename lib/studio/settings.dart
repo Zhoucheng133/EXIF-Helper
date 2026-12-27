@@ -47,6 +47,9 @@ class _PreferencesState extends State<Preferences> {
                 Expanded(child: Text(context.tr('language'))),
                 DropdownButton<int>(
                   value: lang,
+                  borderRadius: BorderRadius.circular(10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  focusColor: Colors.transparent,
                   underline: const SizedBox.shrink(),
                   items: [
                     for (final (i, l) in languages.indexed)
@@ -61,7 +64,6 @@ class _PreferencesState extends State<Preferences> {
             ),
             const Divider(height: 25),
             ListTile(
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.landscape_outlined),
               title: Text(context.tr('restoreSample')),
               onTap: () {
@@ -70,7 +72,6 @@ class _PreferencesState extends State<Preferences> {
               },
             ),
             ListTile(
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.code_rounded),
               title: Text(context.tr('source')),
               onTap: () => launchUrl(
@@ -79,7 +80,6 @@ class _PreferencesState extends State<Preferences> {
               ),
             ),
             ListTile(
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.info_outline),
               title: Text(context.tr('about')),
               onTap: () async {
