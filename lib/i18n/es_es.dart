@@ -1,11 +1,4 @@
 const Map<String, String> esES = {
-  'amapKey': "Clave de servicio web de AMap",
-  'keyHint':
-      "Solo para lugares en China. La clave se guarda en este dispositivo.",
-  'keyReplace': "Guardada · introduce otra clave",
-  'keyStorage': "No se puede acceder a las credenciales. Revisa los permisos.",
-  'saveKey': "Guardar",
-
   'mark': 'Marca de agua',
   'edit': 'Editar EXIF',
   'remove': 'Quitar EXIF',

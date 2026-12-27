@@ -1,11 +1,4 @@
 const Map<String, String> ptPT = {
-  'amapKey': "Chave do serviço web AMap",
-  'keyHint':
-      "Apenas para locais na China. A chave é guardada neste dispositivo.",
-  'keyReplace': "Guardada · substituir chave",
-  'keyStorage': "Sem acesso às credenciais. Verifique as permissões.",
-  'saveKey': "Guardar",
-
   'mark': 'Marca de água',
   'edit': 'Editar EXIF',
   'remove': 'Remover EXIF',

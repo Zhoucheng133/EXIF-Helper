@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../i18n/strings.dart';
 import '../services/geocoding.dart';
-import '../services/amap_key_store.dart';
 import '../services/native_core.dart';
 import '../services/photo_files.dart';
-import 'amap_dialog.dart';
 import 'design.dart';
 import 'inspector.dart';
 import 'photo.dart';
@@ -32,8 +30,6 @@ class Workspace extends StatefulWidget {
 class _WorkspaceState extends State<Workspace> {
   final mark = Watermark();
   final geo = GeoCoder();
-  final keys = AmapKeyStore();
-  GeoCoder? amap;
   Photo? photo;
   Tool tool = Tool.mark;
   Layer? layer;
@@ -171,41 +167,6 @@ class _WorkspaceState extends State<Workspace> {
     mark.place = null;
   }
 
-  Future<bool?> _keyDialog() => showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => AmapDialog(store: keys),
-  );
-
-  Future<void> _configureKey() async {
-    final saved = await _keyDialog();
-    if (!mounted || saved == null) return;
-    amap = null;
-    final item = photo;
-    if (item == null ||
-        !item.hasGps ||
-        !GeoCoder.usesAmap(
-          item.number('latitude')!,
-          item.number('longitude')!,
-        )) {
-      return;
-    }
-    // Never silently replace a selected place name with precise coordinates.
-    if (locating || geoError != null || mark.place != null) {
-      mark.selected.remove('gps');
-      _resetLocation();
-      _refresh();
-    }
-  }
-
-  Future<String> _storedKey() async {
-    try {
-      return await keys.read();
-    } catch (_) {
-      throw GeoError.missingKey;
-    }
-  }
-
   Future<void> _lookup(bool enabled) async {
     _resetLocation();
     final item = photo!;
@@ -218,19 +179,7 @@ class _WorkspaceState extends State<Workspace> {
     try {
       final lat = item.number('latitude')!;
       final lon = item.number('longitude')!;
-      final domestic = GeoCoder.usesAmap(lat, lon);
-      if (domestic && amap == null) {
-        var key = await _storedKey();
-        if (!mounted || lookupId != id) return;
-        if (key.isEmpty) {
-          if (await _keyDialog() != true) throw GeoError.missingKey;
-          key = await _storedKey();
-          if (!mounted || lookupId != id) return;
-          if (key.isEmpty) throw GeoError.missingKey;
-        }
-        amap = GeoCoder(amapKey: key);
-      }
-      final label = await (domestic ? amap! : geo).lookup(lat, lon);
+      final label = await geo.lookup(lat, lon);
       if (mounted && lookupId == id) mark.place = label;
     } on GeoError catch (e) {
       if (mounted && lookupId == id) geoError = e;
@@ -306,7 +255,6 @@ class _WorkspaceState extends State<Workspace> {
       mode: widget.themeMode,
       onSettings: widget.onSettings,
       onSample: () => _open(sample: true),
-      onKey: _configureKey,
     ),
   );
 

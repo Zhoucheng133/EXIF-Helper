@@ -1,10 +1,4 @@
 const Map<String, String> zhTW = {
-  'amapKey': "高德地圖 Web 服務 Key",
-  'keyHint': "僅用於境內地名查詢。Key 儲存於本機，可隨時更換或清除。",
-  'keyReplace': "已設定，輸入新 Key 可更換",
-  'keyStorage': "無法存取系統憑證儲存區，請檢查權限。",
-  'saveKey': "儲存",
-
   'mark': '浮水印',
   'edit': '編輯 EXIF',
   'remove': '移除 EXIF',

@@ -1,10 +1,4 @@
 const Map<String, String> koKR = {
-  'amapKey': "AMap 웹 서비스 키",
-  'keyHint': "중국 내 지명 검색에만 사용합니다. 키는 이 기기에 저장됩니다.",
-  'keyReplace': "저장됨 · 새 키 입력",
-  'keyStorage': "자격 증명 저장소에 접근할 수 없습니다. 권한을 확인하세요.",
-  'saveKey': "저장",
-
   'mark': '워터마크',
   'edit': 'EXIF 편집',
   'remove': 'EXIF 삭제',

@@ -31,25 +31,15 @@ The app opens **JPEG and PNG** files and exports in the original format. Choose 
 
 ## GPS watermarks and privacy
 
-In **Watermark**, select **GPS location** and choose **Coordinates** or **Place**. Coordinates work offline. Only a requested place lookup contacts a geocoding service. The app rounds the photo's coordinates to three decimal places and uses HTTPS. It keeps the photo, filename and other EXIF fields on your device.
+In **Watermark**, select **GPS location** and choose **Coordinates** or **Place**. Coordinates work offline. Only a requested place lookup contacts Photon. The app rounds the photo's coordinates to three decimal places and uses HTTPS. It keeps the photo, filename and other EXIF fields on your device.
 
-### AMap for locations in China
-
-1. [Create an AMap Web Service API key](https://developer.amap.com/api/webservice/create-project-and-key).
-2. Open **Settings → AMap Web Service key**, paste the key and save it. Return here to replace or clear it. The first AMap lookup also prompts for a missing key.
-3. Choose **Place**. The app calls AMap's [coordinate conversion](https://developer.amap.com/api/webservice/guide/api/convert) and [reverse geocoding](https://developer.amap.com/api/webservice/guide/api/georegeo) services to get a city and district label.
-
-Each user supplies their own key. The app stores it locally via `flutter_secure_storage` and sends it only to AMap when requesting its services. Build-time AMap keys are no longer supported. Coordinates remain available if the key is missing, the quota runs out or the request fails.
-
-### Photon for other locations
-
-The default [Photon demo server](https://github.com/komoot/photon#demo-server) uses data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). It requires no AMap key. The public server is for occasional lookups only and offers no availability guarantee. For frequent requests or wider distribution, [host your own Photon instance](https://github.com/komoot/photon#installation), expose `/reverse` over HTTPS, and set the host when building Flutter.
+The default [Photon demo server](https://github.com/komoot/photon#demo-server) uses data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). It requires no API key. The public server is for occasional lookups only and offers no availability guarantee. For frequent requests or wider distribution, [host your own Photon instance](https://github.com/komoot/photon#installation), expose `/reverse` over HTTPS, and set the host when building Flutter.
 
 ```sh
 flutter build apk --split-per-abi --dart-define=PHOTON_HOST=photon.example.org
 ```
 
-Replace the example hostname with your own, omitting the scheme and path. The app selects the provider using a local geographic outline, which is approximate near borders and coastlines. A failed lookup never forwards the coordinates to a second provider.
+Replace the example hostname with your own, omitting the scheme and path.
 
 ## Building from source
 

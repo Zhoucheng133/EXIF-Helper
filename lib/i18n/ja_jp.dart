@@ -1,10 +1,4 @@
 const Map<String, String> jaJP = {
-  'amapKey': "高徳地図 Web サービスキー",
-  'keyHint': "中国国内の地名検索にのみ使用します。キーはこの端末に保存されます。",
-  'keyReplace': "設定済み。新しいキーで変更",
-  'keyStorage': "認証情報にアクセスできません。権限を確認してください。",
-  'saveKey': "保存",
-
   'mark': '透かし',
   'edit': 'EXIF 編集',
   'remove': 'EXIF 削除',

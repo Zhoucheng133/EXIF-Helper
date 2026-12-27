@@ -1,12 +1,4 @@
 const Map<String, String> frFR = {
-  'amapKey': "Clé du service web AMap",
-  'keyHint':
-      "La clé est conservée sur cet appareil et sert à identifier les lieux en Chine.",
-  'keyReplace': "Clé enregistrée · saisir une autre clé",
-  'keyStorage':
-      "Accès aux identifiants impossible. Vérifiez les autorisations.",
-  'saveKey': "Enregistrer",
-
   'mark': 'Filigrane',
   'edit': 'Modifier EXIF',
   'remove': 'Retirer EXIF',

@@ -185,7 +185,7 @@ class Inspector extends StatelessWidget {
                     ),
                   ],
                 ),
-              _Attribution(photo: photo),
+              const _Attribution(),
             ],
             if (available.length < fields.length)
               TextButton.icon(
@@ -247,40 +247,29 @@ class Inspector extends StatelessWidget {
 }
 
 class _Attribution extends StatelessWidget {
-  const _Attribution({required this.photo});
-  final Photo photo;
+  const _Attribution();
   @override
   Widget build(BuildContext context) {
-    final amap = GeoCoder.usesAmap(
-      photo.number('latitude')!,
-      photo.number('longitude')!,
-    );
-    final provider = amap
-        ? (Localizations.localeOf(context).languageCode == 'zh'
-              ? '高德地图'
-              : 'AMap')
-        : 'Photon';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          context.tr('lookup').replaceAll('@provider', provider),
+          context.tr('lookup').replaceAll('@provider', 'Photon'),
           style: TextStyle(fontSize: 12, height: 1.5, color: context.subtle),
         ),
-        if (!amap)
-          InkWell(
-            onTap: () => launchUrl(
-              Uri.parse('https://www.openstreetmap.org/copyright'),
-              mode: LaunchMode.externalApplication,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(
-                '© OpenStreetMap contributors',
-                style: TextStyle(color: context.colors.primary, fontSize: 12),
-              ),
+        InkWell(
+          onTap: () => launchUrl(
+            Uri.parse('https://www.openstreetmap.org/copyright'),
+            mode: LaunchMode.externalApplication,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              '© OpenStreetMap contributors',
+              style: TextStyle(color: context.colors.primary, fontSize: 12),
             ),
           ),
+        ),
       ],
     );
   }

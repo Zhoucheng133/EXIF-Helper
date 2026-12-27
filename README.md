@@ -31,25 +31,15 @@
 
 ## GPS 水印与隐私
 
-在「水印」中勾选「GPS 位置」，然后选择「经纬度」或「地名」。经纬度可以离线显示。只有主动查询地名时，应用才会按照片坐标选择服务，将经纬度四舍五入到小数点后三位后通过 HTTPS 查询。照片、文件名和其他 EXIF 字段不会随请求发送。
+在「水印」中勾选「GPS 位置」，然后选择「经纬度」或「地名」。经纬度可以离线显示。只有主动查询地名时，应用才会将经纬度四舍五入到小数点后三位后通过 HTTPS 向 Photon 查询。照片、文件名和其他 EXIF 字段不会随请求发送。
 
-### 中国境内使用高德地图
-
-1. 在高德开放平台[创建 Web 服务 API 类型的 Key](https://developer.amap.com/api/webservice/create-project-and-key)。
-2. 打开应用内的 **设置 → 高德地图 Web 服务 Key**，粘贴并保存。可在同一位置更换或清除。首次查询高德地名时，尚未配置 Key 的用户也会看到输入提示。
-3. 选择「地名」。应用先进行[坐标转换](https://developer.amap.com/api/webservice/guide/api/convert)，再通过[逆地理编码](https://developer.amap.com/api/webservice/guide/api/georegeo)获取城市、区县等信息。
-
-每位用户自行配置 Key。应用通过 `flutter_secure_storage` 在设备上保存，仅在请求高德服务时发送给高德。构建时不再接收高德 Key。未设置 Key、配额不足或查询失败时，仍可选择经纬度。
-
-### 境外使用 Photon
-
-默认使用 [Photon 公共演示服务](https://github.com/komoot/photon#demo-server)，数据来自 [© OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，无需高德 Key。公共服务仅适合偶发查询，不保证可用性。频繁查询或面向较多用户发布时，请[自行部署 Photon](https://github.com/komoot/photon#installation)，提供 HTTPS 的 `/reverse` 接口，并在 Flutter 构建时指定主机名。
+默认使用 [Photon 公共演示服务](https://github.com/komoot/photon#demo-server)，数据来自 [© OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)，无需 API Key。公共服务仅适合偶发查询，不保证可用性。频繁查询或面向较多用户发布时，请[自行部署 Photon](https://github.com/komoot/photon#installation)，提供 HTTPS 的 `/reverse` 接口，并在 Flutter 构建时指定主机名。
 
 ```sh
 flutter build apk --split-per-abi --dart-define=PHOTON_HOST=photon.example.org
 ```
 
-将示例域名替换为自己的主机名，不含协议和路径。应用在本地根据近似地理边界选择服务，边境、海岸附近可能存在偏差。查询失败后不会自动向另一家服务发送坐标。
+将示例域名替换为自己的主机名，不含协议和路径。
 
 ## 从源码构建
 

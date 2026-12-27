@@ -1,12 +1,4 @@
 const Map<String, String> enUS = {
-  'amapKey': "AMap Web Service key",
-  'keyHint':
-      "Used only for place names in China. The key is stored on this device.",
-  'keyReplace': "Key saved · enter a replacement",
-  'keyStorage':
-      "Cannot access device credential storage. Check permissions and try again.",
-  'saveKey': "Save",
-
   'mark': 'Watermark',
   'edit': 'Edit EXIF',
   'remove': 'Remove EXIF',

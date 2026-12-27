@@ -6,7 +6,6 @@ import 'package:exif_helper/studio/preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,7 +20,6 @@ void main() {
       (call) async => temp.path,
     );
     SharedPreferences.setMockInitialValues({'langIndex': 1});
-    FlutterSecureStorage.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final loader = FontLoader('PuHui');
     for (final name in ['55-Regular', '85-Bold']) {
@@ -127,7 +125,6 @@ void main() {
     await tester.tap(find.text('移除 EXIF'));
     await tester.pumpAndSettle();
     expect(find.text('导出无 EXIF 的副本'), findsOneWidget);
-    // In a domestic photo the geocoder must prompt before any network call.
     await tester.tap(find.text('编辑 EXIF'));
     await tester.pumpAndSettle();
     for (final (key, value) in [
@@ -147,14 +144,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('地名'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('地名'));
-    // The pending place lookup animates under the modal until it closes.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('高德地图 Web 服务 Key'), findsOneWidget);
-    await tester.tap(find.text('取消'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('经纬度'));
+    expect(find.textContaining('Photon'), findsOneWidget);
+    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     await waitForLayer();
     expect(find.text('39.9040°, 116.4070°'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

@@ -1,10 +1,4 @@
 const Map<String, String> zhCN = {
-  'amapKey': "高德地图 Web 服务 Key",
-  'keyHint': "仅用于国内地名查询。Key 保存在本机，可随时更换或清除。",
-  'keyReplace': "已设置，输入新 Key 可更换",
-  'keyStorage': "无法访问系统凭据存储，请检查权限后重试。",
-  'saveKey': "保存",
-
   'mark': '水印',
   'edit': '编辑 EXIF',
   'remove': '移除 EXIF',

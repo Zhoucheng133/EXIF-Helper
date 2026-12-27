@@ -1,12 +1,4 @@
 const Map<String, String> deDE = {
-  'amapKey': "AMap Web Service Key",
-  'keyHint':
-      "Nur für Ortsnamen in China. Der Schlüssel wird auf diesem Gerät gespeichert.",
-  'keyReplace': "Gespeichert · neuen Key eingeben",
-  'keyStorage':
-      "Kein Zugriff auf den Schlüsselspeicher. Bitte prüfe die Berechtigungen.",
-  'saveKey': "Speichern",
-
   'mark': 'Wasserzeichen',
   'edit': 'EXIF ändern',
   'remove': 'EXIF löschen',

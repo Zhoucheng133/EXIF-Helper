@@ -10,12 +10,11 @@ class Preferences extends StatefulWidget {
     required this.mode,
     required this.onSettings,
     required this.onSample,
-    required this.onKey,
     super.key,
   });
   final int language, mode;
   final void Function(int, int) onSettings;
-  final VoidCallback onSample, onKey;
+  final VoidCallback onSample;
   @override
   State<Preferences> createState() => _PreferencesState();
 }
@@ -61,13 +60,6 @@ class _PreferencesState extends State<Preferences> {
               ],
             ),
             const Divider(height: 25),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.key_rounded),
-              title: Text(context.tr('amapKey')),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: widget.onKey,
-            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.landscape_outlined),
