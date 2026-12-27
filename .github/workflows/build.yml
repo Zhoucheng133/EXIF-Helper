@@ -1,0 +1,166 @@
+name: Build EXIF Helper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-24.04
+            library: android/app/src/main/jniLibs
+          - platform: ios
+            runner: macos-15
+            library: 'ios/*.xcframework/**'
+          - platform: macos
+            runner: macos-15
+            library: macos/image.dylib
+          - platform: windows
+            runner: windows-2022
+            library: windows/image.dll
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: core/go.sum
+
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Select Android NDK
+        if: matrix.platform == 'android'
+        run: |
+          version=28.2.13676358
+          if [[ ! -d "$ANDROID_HOME/ndk/$version" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$version"
+          fi
+          echo "NDK_PATH=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
+
+      - name: Select MinGW-w64
+        if: matrix.platform == 'windows'
+        run: |
+          if ! command -v x86_64-w64-mingw32-gcc && ! command -v gcc; then
+            choco install mingw --yes --no-progress
+            echo 'C:\ProgramData\mingw64\mingw64\bin' >> "$GITHUB_PATH"
+          fi
+
+      - name: Build core
+        run: bash build_core.sh "${{ matrix.platform }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-${{ matrix.platform }}
+          path: ${{ matrix.library }}
+          if-no-files-found: error
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.6'
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build Android APKs and App Bundle
+        if: matrix.platform == 'android'
+        run: |
+          flutter build apk --release --split-per-abi
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            apk="build/app/outputs/flutter-apk/app-$abi-release.apk"
+            unzip -tq "$apk" "lib/$abi/image.so"
+          done
+          flutter build appbundle --release
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/*-release.apk build/app/outputs/bundle/release/*.aab dist/
+
+      - name: Package unsigned iOS app
+        if: matrix.platform == 'ios'
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir -p dist build/Payload
+          ditto build/ios/iphoneos/Runner.app build/Payload/Runner.app
+          ditto -c -k --keepParent build/Payload dist/EXIF-Helper-unsigned.ipa
+
+      - name: Package macOS app
+        if: matrix.platform == 'macos'
+        run: |
+          flutter build macos --release
+          app="build/macos/Build/Products/Release/EXIF Helper.app"
+          test -s "$app/Contents/Frameworks/image.dylib"
+          mkdir -p dist
+          ditto -c -k --keepParent "$app" dist/EXIF-Helper-macOS.zip
+
+      - name: Package Windows app
+        if: matrix.platform == 'windows'
+        run: |
+          flutter build windows --release
+          test -s build/windows/x64/runner/Release/image.dll
+          mkdir -p dist
+          cp -R build/windows/x64/runner/Release/. dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EXIF-Helper-${{ matrix.platform }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble release assets
+        run: |
+          mkdir release
+          cp artifacts/EXIF-Helper-android/*.{apk,aab} release/
+          cp artifacts/EXIF-Helper-ios/*.ipa artifacts/EXIF-Helper-macos/*.zip release/
+          (cd artifacts/EXIF-Helper-windows && zip -qr ../../release/EXIF-Helper-Windows-x64.zip .)
+          for platform in android ios macos windows; do
+            (cd "artifacts/core-$platform" && zip -qr "../../release/core-$platform.zip" .)
+          done
+
+      - name: Create version tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(ruby -ryaml -e 'puts YAML.load_file("pubspec.yaml").fetch("version")')
+          tag="v${version%%+*}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          test -s documents/changelog.md
+          # Never attach this build to a tag pointing at a different commit.
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-list -1 "refs/tags/$tag")" = "$GITHUB_SHA"
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
+            --notes-file documents/changelog.md release/*
