@@ -52,3 +52,5 @@ lib/components/map/amap_key.dart
 /ios/libcore.xcframework/
 /macos/image.dylib
 /windows/image.dll
+
+/store
