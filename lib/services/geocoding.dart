@@ -73,7 +73,7 @@ class GeoCoder {
       Uri.https(_photonHost, '/reverse', {
         'lat': point.lat,
         'lon': point.lon,
-        'lang': 'en',
+        'lang': 'default',
         'limit': '1',
         'radius': '10',
       }),

@@ -9,6 +9,7 @@ void main() {
         expect(uri.path, '/reverse');
         expect(uri.queryParameters['lat'], '39.904');
         expect(uri.queryParameters['lon'], '116.407');
+        expect(uri.queryParameters['lang'], 'default');
         expect(uri.queryParameters.containsKey('key'), isFalse);
         return {
           'features': [
