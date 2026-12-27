@@ -6,6 +6,9 @@
 
 在 Android、iOS、Windows 和 macOS 上编辑照片的 EXIF、移除拍摄信息，或把拍摄参数做成水印。照片在本机处理，导出时保留原图。
 
+> [!NOTE]
+> 本项目主要由 **Vibe Coding** 完成。如果你发现问题，欢迎提交 Issue 或 PR。
+
 <a href="https://apps.apple.com/us/app/exif-helper/id6817382650"><img src="demo/appstore.svg" height="46" alt="在 App Store 下载"></a>
 
 <p>

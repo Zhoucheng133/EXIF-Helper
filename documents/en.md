@@ -6,6 +6,9 @@
 
 Edit or remove photo metadata and turn camera settings into watermarks on Android, iOS, Windows and macOS. EXIF Helper processes photos on your device and exports a copy, keeping the original intact.
 
+> [!NOTE]
+> This project was mainly built through **vibe coding**. If you find an issue, feel free to open an Issue or PR.
+
 <a href="https://apps.apple.com/us/app/exif-helper/id6817382650"><img src="../demo/appstore.svg" height="46" alt="Download on the App Store"></a>
 
 <p>
