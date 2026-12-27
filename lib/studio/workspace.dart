@@ -16,10 +16,12 @@ import 'window_bar.dart';
 class Workspace extends StatefulWidget {
   const Workspace({
     super.key,
+    required this.desktop,
     required this.language,
     required this.themeMode,
     required this.onSettings,
   });
+  final bool desktop;
   final int language, themeMode;
   final void Function(int, int) onSettings;
 
@@ -83,7 +85,7 @@ class _WorkspaceState extends State<Workspace> {
       if (!await _confirm() || !mounted) return;
       if (path == null && !sample) {
         bool? gallery = false;
-        if (!desktop) {
+        if (!widget.desktop) {
           gallery = await showModalBottomSheet<bool>(
             context: context,
             showDragHandle: true,
@@ -324,9 +326,9 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   Widget _mobileHeader(bool compact, double width) {
-    final tiny = width < 810;
+    final tiny = width < 950;
     return SizedBox(
-      height: compact ? 56 : 74,
+      height: compact ? 56 : 64,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 22),
         child: Row(
@@ -351,7 +353,7 @@ class _WorkspaceState extends State<Workspace> {
                 ),
               ),
             ),
-            if (!compact) ...[
+            if (!compact && photo != null) ...[
               const SizedBox(width: 15),
               Expanded(flex: 3, child: Center(child: _tabs(false))),
             ] else
@@ -366,42 +368,44 @@ class _WorkspaceState extends State<Workspace> {
                 size: 21,
               ),
             ),
-            SizedBox(width: compact ? 1 : 10),
-            if (tiny)
-              IconButton(
-                tooltip: context.tr('open'),
-                onPressed: _open,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-              )
-            else
-              OutlinedButton.icon(
-                onPressed: _open,
-                icon: const Icon(Icons.add_rounded, size: 19),
-                label: Text(context.tr('open')),
-              ),
-            SizedBox(width: compact ? 6 : 12),
-            if (tiny)
-              IconButton.filled(
-                tooltip: context.tr('export'),
-                onPressed: photo == null || locating ? null : _save,
-                style: IconButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: const Color(0xff595be3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+            if (photo != null) ...[
+              SizedBox(width: compact ? 1 : 10),
+              if (tiny)
+                IconButton(
+                  tooltip: context.tr('open'),
+                  onPressed: _open,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                )
+              else
+                OutlinedButton.icon(
+                  onPressed: _open,
+                  icon: const Icon(Icons.add_rounded, size: 19),
+                  label: Text(context.tr('open')),
+                ),
+              SizedBox(width: compact ? 6 : 12),
+              if (tiny)
+                IconButton.filled(
+                  tooltip: context.tr('export'),
+                  onPressed: photo == null || locating ? null : _save,
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xff595be3),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon: const Icon(Icons.file_download_outlined, size: 20),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: photo == null || locating ? null : _save,
+                  icon: const Icon(Icons.file_download_outlined, size: 19),
+                  label: Text(
+                    context.tr('export'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                icon: const Icon(Icons.file_download_outlined, size: 20),
-              )
-            else
-              FilledButton.icon(
-                onPressed: photo == null || locating ? null : _save,
-                icon: const Icon(Icons.file_download_outlined, size: 19),
-                label: Text(
-                  context.tr('export'),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
+            ],
           ],
         ),
       ),
@@ -409,11 +413,11 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   Widget _workspace(BoxConstraints size) {
-    final screen = MediaQuery.sizeOf(context);
-    final compact =
-        size.maxWidth < 600 ||
-        (size.maxWidth < 815 && screen.height > screen.width * .7);
-    final windowed = desktop && !compact;
+    final insets = MediaQuery.paddingOf(context);
+    final width = size.maxWidth - insets.horizontal;
+    final height = MediaQuery.sizeOf(context).height - insets.vertical;
+    final compact = width < 600 || (width < 815 && height > width * .7);
+    final windowed = widget.desktop && !compact;
     final item = photo;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final panel = item == null
@@ -435,7 +439,10 @@ class _WorkspaceState extends State<Workspace> {
             color: context.canvas,
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.symmetric(
+                  horizontal: max(24, max(insets.left, insets.right)),
+                  vertical: max(24, insets.bottom),
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -490,7 +497,8 @@ class _WorkspaceState extends State<Workspace> {
       absorbing: busy,
       child: Column(
         children: [
-          if (!windowed) _mobileHeader(compact, size.maxWidth),
+          if (!windowed)
+            SafeArea(bottom: false, child: _mobileHeader(compact, width)),
           if (busy)
             const LinearProgressIndicator(minHeight: 2)
           else
@@ -499,22 +507,39 @@ class _WorkspaceState extends State<Workspace> {
             Expanded(child: preview)
           else if (compact) ...[
             if (!keyboard)
-              SizedBox(height: min(size.maxHeight * .415, 440), child: preview),
-            Padding(padding: const EdgeInsets.all(10), child: _tabs(true)),
+              SizedBox(
+                height: min(height * .415, 440),
+                child: ColoredBox(
+                  color: context.canvas,
+                  child: SafeArea(top: false, bottom: false, child: preview),
+                ),
+              ),
+            SafeArea(
+              top: false,
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: _tabs(true),
+              ),
+            ),
             const Divider(),
-            Expanded(child: panel),
+            Expanded(child: SafeArea(top: false, child: panel)),
           ] else
             Expanded(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: preview),
+                  Expanded(
+                    child: ColoredBox(
+                      color: context.canvas,
+                      child: SafeArea(top: false, right: false, child: preview),
+                    ),
+                  ),
                   VerticalDivider(width: 1, color: context.border),
                   SizedBox(
-                    width: (size.maxWidth * .305).clamp(
-                      windowed ? 350 : 335,
-                      394,
-                    ),
+                    width:
+                        insets.right +
+                        (width * .305).clamp(windowed ? 350 : 335, 394),
                     child: windowed
                         ? Column(
                             children: [
@@ -526,7 +551,7 @@ class _WorkspaceState extends State<Workspace> {
                               Expanded(child: panel),
                             ],
                           )
-                        : panel,
+                        : SafeArea(top: false, left: false, child: panel),
                   ),
                 ],
               ),
@@ -576,7 +601,7 @@ class _WorkspaceState extends State<Workspace> {
           ),
       ],
     );
-    if (desktop) {
+    if (widget.desktop) {
       content = DropTarget(
         onDragEntered: (_) => setState(() => dragging = true),
         onDragExited: (_) => setState(() => dragging = false),
@@ -600,10 +625,7 @@ class _WorkspaceState extends State<Workspace> {
               _save,
         },
       },
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(body: SafeArea(child: content)),
-      ),
+      child: Focus(autofocus: true, child: Scaffold(body: content)),
     );
   }
 }

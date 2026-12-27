@@ -53,6 +53,7 @@ class _MainAppState extends State<MainApp> {
     darkTheme: studioTheme(Brightness.dark),
     themeMode: ThemeMode.values[mode],
     home: Workspace(
+      desktop: desktop,
       language: language,
       themeMode: mode,
       onSettings: (lang, theme) {

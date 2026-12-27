@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:exif_helper/main.dart';
 import 'package:exif_helper/services/photo_files.dart';
 import 'package:exif_helper/studio/preview.dart';
+import 'package:exif_helper/studio/workspace.dart';
+import 'package:exif_helper/studio/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('mobile canvas fills asymmetric safe areas after rotation', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (size, padding) in [
+      (const Size(958, 672), const FakeViewPadding(right: 84, bottom: 34)),
+      (const Size(958, 672), const FakeViewPadding(left: 84, bottom: 34)),
+      (const Size(672, 958), const FakeViewPadding(top: 54, bottom: 34)),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.padding = padding;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: studioTheme(
+            Brightness.light,
+          ).copyWith(platform: TargetPlatform.iOS),
+          home: Workspace(
+            desktop: false,
+            language: 0,
+            themeMode: 0,
+            onSettings: (_, _) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final format = find.text('JPEG  ·  PNG');
+      final canvas = find
+          .ancestor(of: format, matching: find.byType(ColoredBox))
+          .first;
+      final rect = tester.getRect(canvas);
+      expect(rect.left, 0);
+      expect(rect.right, size.width);
+      expect(rect.bottom, size.height);
+      expect(tester.getCenter(format).dx, size.width / 2);
+      final settings = tester.getRect(find.byIcon(Icons.settings_outlined));
+      expect(settings.right, lessThanOrEqualTo(size.width - padding.right));
+      expect(settings.top, greaterThanOrEqualTo(padding.top));
+      expect(find.byIcon(Icons.file_download_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('desktop and phone share the same preview, draft and tools', (
     tester,
   ) async {
