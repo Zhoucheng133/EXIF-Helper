@@ -94,7 +94,17 @@ void main() {
       tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).overlay,
       isTrue,
     );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.tap(find.text('底部横条'));
+    await tester.pump();
+    await tester.tap(find.text('照片叠加'));
+    await tester.pump();
     await capture('overlay');
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+      tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).layer?.overlay,
+      isTrue,
+    );
     await tester.tap(find.text('编辑 EXIF'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(1), 'SL3-S');
@@ -107,7 +117,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('底部横条'));
     await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await capture('phone');
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(
+      tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).layer?.overlay,
+      isFalse,
+    );
     await tester.tap(find.text('移除 EXIF'));
     await tester.pumpAndSettle();
     expect(find.text('导出无 EXIF 的副本'), findsOneWidget);

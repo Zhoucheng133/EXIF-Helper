@@ -155,7 +155,8 @@ class Photo {
 }
 
 class Layer {
-  const Layer(this.png, this.ratio);
+  const Layer(this.png, this.ratio, this.overlay);
+  final bool overlay;
   final Uint8List png;
   final double ratio;
 }
@@ -176,6 +177,7 @@ class Watermark {
 
   Future<Layer?> preview(Photo photo) async {
     if (!photo.available.any(selected.contains)) return null;
+    final requestedOverlay = overlay;
     final width = min(photo.width, 1600);
     final data = await NativeCore.call({
       'op': 'layer',
@@ -183,6 +185,10 @@ class Watermark {
       'height': max(1, (width * photo.height / photo.width).round()),
       'options': options(photo),
     });
-    return Layer(data['png'], (data['height'] as int) / width);
+    return Layer(
+      data['png'],
+      (data['height'] as int) / width,
+      requestedOverlay,
+    );
   }
 }

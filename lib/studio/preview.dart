@@ -59,7 +59,8 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
     final photo = widget.photo;
     final layer = original ? null : widget.layer;
     final imageRatio = photo.height / photo.width;
-    final ratio = imageRatio + (widget.overlay ? 0 : layer?.ratio ?? 0);
+    final ratio =
+        imageRatio + (layer == null || layer.overlay ? 0 : layer.ratio);
     final maxDecode = widget.fullscreen ? 3600 : 2000;
     return LayoutBuilder(
       builder: (context, box) {
@@ -217,7 +218,7 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
                         child: PhotoCanvas(
                           photo: widget.photo,
                           layer: widget.layer,
-                          overlay: widget.overlay,
+                          overlay: widget.layer?.overlay ?? widget.overlay,
                           compact: widget.compact,
                           fullscreen: true,
                         ),
@@ -238,6 +239,8 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
     final compact = widget.compact;
     final photo = widget.photo;
     final margin = compact ? 12.0 : 32.0;
+    final switching =
+        widget.layer != null && widget.layer!.overlay != widget.overlay;
     final showFileInfo = !desktop && !compact && !widget.fullscreen;
     final top = compact && !widget.fullscreen ? 10.0 : margin;
     return ColoredBox(
@@ -256,6 +259,35 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
                   compact ? 68 : 94,
                 ),
                 child: picture(context),
+              ),
+            ),
+          ),
+          IgnorePointer(
+            child: Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: switching ? 1 : 0),
+                duration: switching
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                builder: (context, opacity, child) => opacity == 0
+                    ? const SizedBox.shrink()
+                    : Opacity(opacity: opacity, child: child),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox.square(
+                      dimension: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.5,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
