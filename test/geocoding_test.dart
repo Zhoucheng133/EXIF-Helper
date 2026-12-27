@@ -1,6 +1,8 @@
 import 'package:exif_helper/services/geocoding.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+String defaultLabel(PlaceAddress address) => address.format(address.defaults);
+
 void main() {
   test('Beijing uses Photon directly with rounded GPS coordinates', () async {
     final service = GeoCoder(
@@ -14,13 +16,31 @@ void main() {
         return {
           'features': [
             {
-              'properties': {'city': 'Beijing', 'country': 'China'},
+              'properties': {'city': '北京市', 'district': '东城区', 'country': '中国'},
             },
           ],
         };
       },
     );
-    expect(await service.lookup(39.9042, 116.4074), 'Beijing · China');
+    expect(defaultLabel(await service.lookup(39.9042, 116.4074)), '北京市 · 东城区');
+  });
+
+  test('administrative areas take precedence over neighbourhoods', () async {
+    final service = GeoCoder(
+      fetch: (_) async => {
+        'features': [
+          {
+            'properties': {
+              'city': '上海市',
+              'county': '浦东新区',
+              'district': '陆家嘴街道',
+              'street': '世纪大道',
+            },
+          },
+        ],
+      },
+    );
+    expect(defaultLabel(await service.lookup(31.23, 121.50)), '上海市 · 浦东新区');
   });
 
   test('WGS84 lookup is coalesced and cached', () async {
@@ -46,8 +66,11 @@ void main() {
       service.lookup(48.85661, 2.35221),
       service.lookup(48.85662, 2.35222),
     ]);
-    expect(lookups, everyElement('Paris · France'));
-    expect(await service.lookup(48.8566, 2.3522), 'Paris · France');
+    expect(lookups.map(defaultLabel), everyElement('France · Paris'));
+    expect(
+      defaultLabel(await service.lookup(48.8566, 2.3522)),
+      'France · Paris',
+    );
     final uri = requests.single;
     expect(uri.scheme, 'https');
     expect(uri.host, 'photon.example.org');
@@ -88,7 +111,7 @@ void main() {
     );
     await expectLater(service.lookup(31, 121), throwsA(GeoError.unavailable));
     await expectLater(service.lookup(31, 121), throwsA(GeoError.busy));
-    expect(await service.lookup(31, 121), 'Shanghai');
+    expect(defaultLabel(await service.lookup(31, 121)), 'Shanghai');
     expect(calls, 3);
   });
 

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
+import '../services/geocoding.dart';
 import '../services/native_core.dart';
 
 enum Tool { mark, edit, remove }
@@ -164,7 +165,23 @@ class Layer {
 class Watermark {
   bool overlay = false;
   bool dark = false;
-  String? place;
+  PlaceAddress? _address;
+  PlaceAddress? get address => _address;
+  Set<String> _parts = {};
+  set address(PlaceAddress? value) {
+    _address = value;
+    _parts = value?.defaults ?? {};
+  }
+
+  String? get place => _address?.format(_parts);
+  bool includesPart(String key) => _parts.contains(key);
+  bool canTogglePart(String key) => !includesPart(key) || _parts.length > 1;
+
+  void togglePart(String key) {
+    if (_address?.parts.containsKey(key) != true || !canTogglePart(key)) return;
+    if (!_parts.remove(key)) _parts.add(key);
+  }
+
   final selected = fields.where((k) => k != 'gps').toSet();
 
   Json options(Photo photo) => {

@@ -19,6 +19,52 @@ enum GeoError implements Exception {
 typedef _Json = Map<String, dynamic>;
 typedef _Point = ({String lat, String lon});
 
+class PlaceAddress {
+  PlaceAddress._(this.parts);
+
+  final Map<String, String> parts;
+
+  factory PlaceAddress.fromProperties(Map data) {
+    final values = <String, String>{};
+    for (final key in [
+      'country',
+      'state',
+      'city',
+      'county',
+      'district',
+      'street',
+    ]) {
+      final raw = data[key];
+      if (raw is! String) continue;
+      final value = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+      if (value.isEmpty) continue;
+      if (key == 'city' && values['state'] == value) values.remove('state');
+      if (!values.containsValue(value)) values[key] = value;
+    }
+    if (values.keys.every((key) => key == 'street')) throw GeoError.noPlace;
+    return PlaceAddress._(Map.unmodifiable(values));
+  }
+
+  Set<String> get defaults {
+    final city = parts.containsKey('city') ? 'city' : 'state';
+    final areas = ['district', 'county'].where(parts.containsKey);
+    final area = areas.firstWhere(
+      (key) => RegExp(r'[区區县縣旗]$').hasMatch(parts[key]!),
+      orElse: () => areas.firstOrNull ?? '',
+    );
+    final selected = {city, area}..retainAll(parts.keys);
+    if (selected.length < 2 && parts.containsKey('country')) {
+      selected.add('country');
+    }
+    return selected;
+  }
+
+  String format(Set<String> selected) => parts.entries
+      .where((entry) => selected.contains(entry.key))
+      .map((entry) => entry.value)
+      .join(' · ');
+}
+
 class GeoCoder {
   GeoCoder({
     String photonHost = const String.fromEnvironment(
@@ -31,10 +77,10 @@ class GeoCoder {
 
   final String _photonHost;
   final Future<_Json> Function(Uri) _request;
-  final _cache = <_Point, String>{};
-  final _pending = <_Point, Future<String>>{};
+  final _cache = <_Point, PlaceAddress>{};
+  final _pending = <_Point, Future<PlaceAddress>>{};
 
-  Future<String> lookup(double latitude, double longitude) async {
+  Future<PlaceAddress> lookup(double latitude, double longitude) async {
     if (!_valid(latitude, longitude)) throw GeoError.invalid;
     // ~100 m is enough for the district label. Never send the original
     // precision, image bytes, names, or other EXIF fields.
@@ -47,10 +93,9 @@ class GeoCoder {
     return _pending.putIfAbsent(point, () => _resolve(point));
   }
 
-  Future<String> _resolve(_Point point) async {
+  Future<PlaceAddress> _resolve(_Point point) async {
     try {
       final result = await _photon(point);
-      if (result.isEmpty) throw GeoError.noPlace;
       if (_cache.length >= 32) _cache.remove(_cache.keys.first);
       _cache[point] = result;
       return result;
@@ -66,7 +111,7 @@ class GeoCoder {
   static bool _valid(double lat, double lon) =>
       lat.abs() <= 90 && lon.abs() <= 180;
 
-  Future<String> _photon(_Point point) async {
+  Future<PlaceAddress> _photon(_Point point) async {
     // Public demo for occasional requests only. Use a self-hosted PHOTON_HOST
     // for larger deployments. https://github.com/komoot/photon#demo-server
     final data = await _request(
@@ -82,24 +127,8 @@ class GeoCoder {
     if (features is! List || features.isEmpty) throw GeoError.noPlace;
     final place = features.first['properties'];
     if (place is! Map) throw GeoError.noPlace;
-    return _label([
-      _first(place, ['city', 'county', 'district', 'state']),
-      _first(place, ['country']),
-    ]);
+    return PlaceAddress.fromProperties(place);
   }
-
-  static String _first(Map data, List<String> keys) {
-    for (final key in keys) {
-      final value = data[key];
-      if (value is String && value.trim().isNotEmpty) {
-        return value.trim().replaceAll(RegExp(r'\s+'), ' ');
-      }
-    }
-    return '';
-  }
-
-  static String _label(List<String> parts) =>
-      parts.where((s) => s.isNotEmpty).toSet().join(' · ');
 
   static final _lastPhoton = Stopwatch();
 

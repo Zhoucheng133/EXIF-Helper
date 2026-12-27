@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:exif_helper/services/geocoding.dart';
 import 'package:exif_helper/services/native_core.dart';
 import 'package:exif_helper/services/photo_files.dart';
 import 'package:exif_helper/studio/photo.dart';
@@ -49,7 +50,20 @@ void main() {
       expect(input.dirty, isFalse);
       final mark = Watermark();
       mark.selected.add('gps');
-      mark.place = '北京市 · 东城区';
+      mark.address = PlaceAddress.fromProperties({
+        'country': '中国',
+        'state': '北京市',
+        'city': '北京市',
+        'district': '东城区',
+        'street': '东长安街',
+      });
+      expect(mark.options(input)['place'], '北京市 · 东城区');
+      mark.togglePart('district');
+      mark.togglePart('city');
+      expect(mark.place, '北京市');
+      mark.togglePart('street');
+      mark.togglePart('country');
+      expect(mark.options(input)['place'], '中国 · 北京市 · 东长安街');
       for (final style in ['bar', 'black', 'overlay']) {
         mark.overlay = style == 'overlay';
         mark.dark = style == 'black';

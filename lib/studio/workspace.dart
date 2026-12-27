@@ -164,7 +164,7 @@ class _WorkspaceState extends State<Workspace> {
     lookupId++;
     locating = false;
     geoError = null;
-    mark.place = null;
+    mark.address = null;
   }
 
   Future<void> _lookup(bool enabled) async {
@@ -179,8 +179,8 @@ class _WorkspaceState extends State<Workspace> {
     try {
       final lat = item.number('latitude')!;
       final lon = item.number('longitude')!;
-      final label = await geo.lookup(lat, lon);
-      if (mounted && lookupId == id) mark.place = label;
+      final address = await geo.lookup(lat, lon);
+      if (mounted && lookupId == id) mark.address = address;
     } on GeoError catch (e) {
       if (mounted && lookupId == id) geoError = e;
     } finally {

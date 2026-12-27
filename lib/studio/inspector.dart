@@ -185,6 +185,24 @@ class Inspector extends StatelessWidget {
                     ),
                   ],
                 ),
+              if (mark.address case final address?) ...[
+                for (final part in address.parts.entries)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(context.tr(part.key)),
+                    subtitle: Text(part.value),
+                    value: mark.includesPart(part.key),
+                    onChanged: mark.canTogglePart(part.key)
+                        ? (_) {
+                            mark.togglePart(part.key);
+                            refresh();
+                          }
+                        : null,
+                  ),
+                const SizedBox(height: 8),
+              ],
               const _Attribution(),
             ],
             if (available.length < fields.length)
