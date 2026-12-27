@@ -44,5 +44,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-test
+test/cmd.md
 lib/components/map/amap_key.dart

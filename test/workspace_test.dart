@@ -1,0 +1,138 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:exif_helper/main.dart';
+import 'package:exif_helper/services/photo_files.dart';
+import 'package:exif_helper/studio/preview.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('desktop and phone share the same preview, draft and tools', (
+    tester,
+  ) async {
+    final temp = Directory.systemTemp.createTempSync('exif-app-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => temp.path,
+    );
+    SharedPreferences.setMockInitialValues({'langIndex': 1});
+    FlutterSecureStorage.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final loader = FontLoader('PuHui');
+    for (final name in ['55-Regular', '85-Bold']) {
+      loader.addFont(rootBundle.load('fonts/PuHuiTi-3-$name.ttf'));
+    }
+    await loader.load();
+    final icons = FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await icons.load();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 820);
+    final frame = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: frame,
+        child: MainApp(preferences: prefs),
+      ),
+    );
+    Future<void> waitForLayer() async {
+      for (int i = 0; i < 80; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump(const Duration(milliseconds: 60));
+        if (find.byType(PhotoCanvas).evaluate().isNotEmpty &&
+            tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).layer !=
+                null) {
+          return;
+        }
+      }
+      fail(
+        'Layer failed to load. ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data)}',
+      );
+    }
+
+    Future<void> capture(String name) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      if (!const bool.fromEnvironment('SCREENSHOTS')) return;
+      await tester.runAsync(() async {
+        final img =
+            await (frame.currentContext!.findRenderObject()
+                    as RenderRepaintBoundary)
+                .toImage();
+        final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('build/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+        img.dispose();
+      });
+    }
+
+    await waitForLayer();
+    await capture('studio');
+    expect(find.text('LEICA SL3'), findsOneWidget);
+    await tester.tap(find.text('照片叠加'));
+    await tester.pump();
+    expect(
+      tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).overlay,
+      isTrue,
+    );
+    await capture('overlay');
+    await tester.tap(find.text('编辑 EXIF'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(1), 'SL3-S');
+    await tester.pump();
+    await capture('edit');
+    await tester.tap(find.text('水印'));
+    await waitForLayer();
+    expect(find.text('SL3-S'), findsOneWidget);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('底部横条'));
+    await tester.pump();
+    await capture('phone');
+    await tester.tap(find.text('移除 EXIF'));
+    await tester.pumpAndSettle();
+    expect(find.text('导出无 EXIF 的副本'), findsOneWidget);
+    // In a domestic photo the geocoder must prompt before any network call.
+    await tester.tap(find.text('编辑 EXIF'));
+    await tester.pumpAndSettle();
+    for (final (key, value) in [
+      ('latitude', '39.904'),
+      ('longitude', '116.407'),
+    ]) {
+      final input = find.byKey(ValueKey((0, key)));
+      await tester.ensureVisible(input);
+      await tester.enterText(input, value);
+      await tester.pump();
+    }
+    await tester.tap(find.text('水印'));
+    await waitForLayer();
+    await tester.ensureVisible(find.text('GPS 位置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('GPS 位置'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('地名'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('地名'));
+    // The pending place lookup animates under the modal until it closes.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('高德地图 Web 服务 Key'), findsOneWidget);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('经纬度'));
+    await waitForLayer();
+    expect(find.text('39.9040°, 116.4070°'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, skip: !desktop);
+}

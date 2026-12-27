@@ -1,0 +1,18 @@
+name: photo_network
+description: Android network permission for EXIF Helper's optional place lookup.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        # Include the manifest-only Android library without a plugin registrant.
+        ffiPlugin: true

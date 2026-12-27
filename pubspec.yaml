@@ -8,27 +8,23 @@ environment:
 
 dependencies:
   desktop_drop: ^0.6.0
-  expressions: ^0.2.5+2
   ffi: ^2.1.4
   file_picker: ^10.2.0
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  font_awesome_flutter: ^10.8.0
+  flutter_secure_storage: ^10.3.4
   gal: ^2.3.2
-  get: ^4.7.2
-  google_fonts: ^6.2.1
   image_picker: ^1.2.3
   msix: ^3.16.12
   package_info_plus: ^8.3.0
   path: ^1.9.1
   path_provider: ^2.1.6
-  photo_view: ^0.15.0
+  photo_network:
+    path: packages/photo_network
   shared_preferences: ^2.5.4
   url_launcher: ^6.3.1
-  webview_flutter: ^4.14.1
-  webview_windows: ^0.4.0
   window_manager: ^0.5.1
 
 dev_dependencies:
@@ -39,7 +35,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/
+    - assets/Alps.jpg
+    - assets/icon.png
   fonts:
     - family: "PuHui"
       fonts:

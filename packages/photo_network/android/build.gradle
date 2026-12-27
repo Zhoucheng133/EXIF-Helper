@@ -1,0 +1,10 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'zhouc.exifhelper.photo_network'
+    compileSdk flutter.compileSdkVersion
+
+    defaultConfig {
+        minSdk flutter.minSdkVersion
+    }
+}

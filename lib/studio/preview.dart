@@ -1,0 +1,368 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../i18n/strings.dart';
+import 'design.dart';
+import 'photo.dart';
+
+class PhotoCanvas extends StatefulWidget {
+  const PhotoCanvas({
+    super.key,
+    required this.photo,
+    required this.layer,
+    required this.overlay,
+    required this.compact,
+    this.fullscreen = false,
+  });
+  final Photo photo;
+  final Layer? layer;
+  final bool overlay, compact, fullscreen;
+
+  @override
+  State<PhotoCanvas> createState() => _PhotoCanvasState();
+}
+
+class _PhotoCanvasState extends State<PhotoCanvas> {
+  final transform = TransformationController();
+  bool original = false;
+  Size viewport = Size.zero;
+
+  @override
+  void dispose() {
+    transform.dispose();
+    super.dispose();
+  }
+
+  void zoom(double factor) {
+    final scale = transform.value.getMaxScaleOnAxis();
+    final next = (scale * factor).clamp(1.0, 6.0);
+    final delta = next / scale;
+    final center = viewport.center(Offset.zero);
+    transform.value = next == 1
+        ? Matrix4.identity()
+        : (Matrix4.identity()
+            ..translateByDouble(
+              center.dx * (1 - delta),
+              center.dy * (1 - delta),
+              0,
+              1,
+            )
+            ..scaleByDouble(delta, delta, 1, 1)
+            ..multiply(transform.value));
+  }
+
+  Widget picture(BuildContext context) {
+    final photo = widget.photo;
+    final layer = original ? null : widget.layer;
+    final imageRatio = photo.height / photo.width;
+    final ratio = imageRatio + (widget.overlay ? 0 : layer?.ratio ?? 0);
+    final maxDecode = widget.fullscreen ? 3600 : 2000;
+    return LayoutBuilder(
+      builder: (context, box) {
+        viewport = box.biggest;
+        final width = min(viewport.width, viewport.height / ratio);
+        final height = width * ratio;
+        return InteractiveViewer(
+          transformationController: transform,
+          minScale: 1,
+          maxScale: 6,
+          panEnabled: true,
+          clipBehavior: Clip.none,
+          child: Center(
+            child: Container(
+              width: width,
+              height: height,
+              decoration: const BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x1b101633),
+                    blurRadius: 28,
+                    offset: Offset(0, 12),
+                  ),
+                  BoxShadow(
+                    color: Color(0x14101633),
+                    blurRadius: 5,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: GestureDetector(
+                onDoubleTap: () =>
+                    zoom(transform.value.getMaxScaleOnAxis() > 1 ? 0 : 2),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      height: width * imageRatio,
+                      child: Image.file(
+                        File(photo.path),
+                        fit: BoxFit.fill,
+                        cacheWidth:
+                            photo.width >= photo.height &&
+                                photo.width > maxDecode
+                            ? maxDecode
+                            : null,
+                        cacheHeight:
+                            photo.height > photo.width &&
+                                photo.height > maxDecode
+                            ? maxDecode
+                            : null,
+                        errorBuilder: (_, _, _) =>
+                            Center(child: Text(context.tr('unsupported'))),
+                      ),
+                    ),
+                    if (layer != null)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: width * layer.ratio,
+                        child: Image.memory(
+                          layer.png,
+                          fit: BoxFit.fill,
+                          gaplessPlayback: true,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget toolbar(BuildContext context) {
+    final compact = widget.compact;
+    Widget button(IconData icon, String key, VoidCallback action) => IconButton(
+      padding: EdgeInsets.zero,
+      iconSize: compact ? 18 : 19,
+      constraints: BoxConstraints.tightFor(
+        width: compact ? 35 : 40,
+        height: compact ? 34 : 38,
+      ),
+      tooltip: context.tr(key),
+      onPressed: action,
+      icon: Icon(icon),
+    );
+    return Material(
+      color: context.colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(13),
+        side: BorderSide(color: context.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button(Icons.remove_rounded, 'zoomOut', () => zoom(0.8)),
+            InkWell(
+              onTap: () => zoom(0),
+              borderRadius: BorderRadius.circular(6),
+              child: ValueListenableBuilder(
+                valueListenable: transform,
+                builder: (context, m, child) => SizedBox(
+                  width: 53,
+                  child: Text(
+                    '${(m.getMaxScaleOnAxis() * 100).round()}%',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            button(Icons.add_rounded, 'zoomIn', () => zoom(1.25)),
+            SizedBox(
+              height: 18,
+              child: VerticalDivider(width: 14, color: context.border),
+            ),
+            button(Icons.fit_screen_outlined, 'fit', () => zoom(0)),
+            if (widget.layer != null)
+              Listener(
+                onPointerDown: (_) => setState(() => original = true),
+                onPointerUp: (_) => setState(() => original = false),
+                onPointerCancel: (_) => setState(() => original = false),
+                child: button(Icons.compare_rounded, 'compare', () {}),
+              ),
+            button(
+              widget.fullscreen
+                  ? Icons.fullscreen_exit_rounded
+                  : Icons.fullscreen_rounded,
+              widget.fullscreen ? 'cancel' : 'full',
+              () {
+                if (widget.fullscreen) {
+                  Navigator.pop(context);
+                  return;
+                }
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    fullscreenDialog: true,
+                    builder: (context) => Scaffold(
+                      backgroundColor: Colors.black,
+                      body: SafeArea(
+                        child: PhotoCanvas(
+                          photo: widget.photo,
+                          layer: widget.layer,
+                          overlay: widget.overlay,
+                          compact: widget.compact,
+                          fullscreen: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = widget.compact;
+    final photo = widget.photo;
+    final margin = compact ? 12.0 : 32.0;
+    return ColoredBox(
+      color: widget.fullscreen ? Colors.black : context.canvas,
+      child: Stack(
+        children: [
+          if (!widget.fullscreen)
+            Positioned.fill(child: CustomPaint(painter: _Dots(context.night))),
+          Positioned.fill(
+            child: ClipRect(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  margin,
+                  widget.fullscreen
+                      ? margin
+                      : compact
+                      ? 10
+                      : 68,
+                  margin,
+                  compact ? 68 : 94,
+                ),
+                child: picture(context),
+              ),
+            ),
+          ),
+          if (!compact && !widget.fullscreen)
+            Positioned(
+              left: 28,
+              right: 28,
+              top: 21,
+              child: Row(
+                children: [
+                  Icon(Icons.image_outlined, size: 18, color: context.subtle),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            photo.filename,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        if (photo.sample) ...[
+                          const SizedBox(width: 9),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.colors.primary.withValues(
+                                alpha: .09,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              context.tr('sample'),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: context.colors.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${photo.width} × ${photo.height}   ·   ${photo.format.toUpperCase()}',
+                    style: TextStyle(color: context.subtle, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          if (compact && photo.sample && !widget.fullscreen)
+            Positioned(
+              left: 16,
+              top: 14,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  child: Text(
+                    context.tr('sample'),
+                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                  ),
+                ),
+              ),
+            ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: compact ? 6 : 23),
+              child: FittedBox(fit: BoxFit.scaleDown, child: toolbar(context)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Dots extends CustomPainter {
+  _Dots(this.dark);
+  final bool dark;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = dark ? const Color(0x19ffffff) : const Color(0x19838a9b);
+    for (double x = 12; x < size.width; x += 22) {
+      for (double y = 12; y < size.height; y += 22) {
+        canvas.drawCircle(Offset(x, y), .85, ink);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dots oldDelegate) => oldDelegate.dark != dark;
+}
