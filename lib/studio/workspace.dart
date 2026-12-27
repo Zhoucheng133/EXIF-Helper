@@ -42,12 +42,6 @@ class _WorkspaceState extends State<Workspace> {
   String? loadError;
   int previewId = 0, lookupId = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _open(sample: true);
-  }
-
   void _notify(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -489,10 +483,53 @@ class _WorkspaceState extends State<Workspace> {
             compact: compact,
           );
     final preview = item == null
-        ? Center(
-            child: loadError == null
-                ? const CircularProgressIndicator()
-                : Text(loadError!),
+        ? ColoredBox(
+            color: context.canvas,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: context.colors.primary,
+                      size: 56,
+                    ),
+                    const SizedBox(height: 16),
+                    if (windowed) ...[
+                      Text(
+                        context.tr('drop'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Text(
+                      'JPEG  ·  PNG',
+                      style: TextStyle(color: context.subtle),
+                    ),
+                    const SizedBox(height: 22),
+                    FilledButton.icon(
+                      onPressed: busy ? null : _open,
+                      icon: const Icon(Icons.folder_open_rounded, size: 18),
+                      label: Text(context.tr('open')),
+                    ),
+                    if (loadError != null) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        loadError!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: context.colors.error),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
           )
         : PhotoCanvas(
             key: ObjectKey(item),
