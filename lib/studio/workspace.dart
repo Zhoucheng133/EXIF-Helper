@@ -374,6 +374,12 @@ class _WorkspaceState extends State<Workspace> {
             ] else
               const Spacer(),
             const SizedBox(width: 5),
+            if (photo != null)
+              IconButton(
+                tooltip: context.tr('closePhoto'),
+                onPressed: _closePhoto,
+                icon: Icon(Icons.close_rounded, size: 21, color: context.subtle),
+              ),
             IconButton(
               tooltip: context.tr('settings'),
               onPressed: _settings,
@@ -384,19 +390,6 @@ class _WorkspaceState extends State<Workspace> {
               ),
             ),
             if (photo != null) ...[
-              SizedBox(width: compact ? 1 : 10),
-              if (tiny)
-                IconButton(
-                  tooltip: context.tr('closePhoto'),
-                  onPressed: _closePhoto,
-                  icon: const Icon(Icons.close_rounded),
-                )
-              else
-                OutlinedButton.icon(
-                  onPressed: _closePhoto,
-                  icon: const Icon(Icons.close_rounded, size: 19),
-                  label: Text(context.tr('closePhoto')),
-                ),
               SizedBox(width: compact ? 6 : 12),
               if (tiny)
                 IconButton.filled(
@@ -579,7 +572,7 @@ class _WorkspaceState extends State<Workspace> {
         const WindowBar(),
         DocumentToolbar(
           photo: item,
-          onPhotoAction: busy ? null : (item == null ? _open : _closePhoto),
+          onClosePhoto: busy ? null : _closePhoto,
           onSettings: busy ? null : _settings,
           onExport: busy || item == null || locating ? null : _save,
         ),

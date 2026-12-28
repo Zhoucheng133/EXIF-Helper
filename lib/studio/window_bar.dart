@@ -36,31 +36,30 @@ class WindowBar extends StatelessWidget {
 class DocumentToolbar extends StatelessWidget {
   const DocumentToolbar({
     required this.photo,
-    required this.onPhotoAction,
+    required this.onClosePhoto,
     required this.onSettings,
     required this.onExport,
     super.key,
   });
 
   final Photo? photo;
-  final VoidCallback? onPhotoAction, onSettings, onExport;
+  final VoidCallback? onClosePhoto, onSettings, onExport;
 
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 980;
     return SizedBox(
       height: 56,
       child: Stack(
         fit: StackFit.expand,
         children: [
           const DragToMoveArea(child: SizedBox.expand()),
-          _actions(context, narrow),
+          _actions(context),
         ],
       ),
     );
   }
 
-  Widget _actions(BuildContext context, bool narrow) => Padding(
+  Widget _actions(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
     child: Row(
       children: [
@@ -78,29 +77,6 @@ class DocumentToolbar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 16),
-        if (narrow)
-          IconButton(
-            tooltip: context.tr(photo == null ? 'open' : 'closePhoto'),
-            onPressed: onPhotoAction,
-            icon: Icon(
-              photo == null ? Icons.folder_open_rounded : Icons.close_rounded,
-              size: 20,
-            ),
-          )
-        else
-          OutlinedButton.icon(
-            onPressed: onPhotoAction,
-            icon: Icon(
-              photo == null ? Icons.folder_open_rounded : Icons.close_rounded,
-              size: 18,
-            ),
-            label: Text(context.tr(photo == null ? 'open' : 'closePhoto')),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(40, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 13),
-            ),
-          ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -111,6 +87,12 @@ class DocumentToolbar extends StatelessWidget {
             ),
           ),
         ),
+        if (photo != null)
+          IconButton(
+            tooltip: context.tr('closePhoto'),
+            onPressed: onClosePhoto,
+            icon: Icon(Icons.close_rounded, size: 20, color: context.subtle),
+          ),
         IconButton(
           tooltip: context.tr('settings'),
           onPressed: onSettings,

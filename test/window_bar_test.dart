@@ -46,7 +46,7 @@ void main() {
             const WindowBar(),
             DocumentToolbar(
               photo: photo,
-              onPhotoAction: () => calls.add('closePhoto'),
+              onClosePhoto: () => calls.add('closePhoto'),
               onSettings: () => calls.add('settings'),
               onExport: () => calls.add('export'),
             ),

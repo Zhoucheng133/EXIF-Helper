@@ -125,6 +125,8 @@ void main() {
     expect(find.text('拖放照片到此处'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await capture('empty');
+    expect(find.text('打开照片'), findsOneWidget);
+    expect(find.byTooltip('关闭照片'), findsNothing);
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
     expect(find.text('选择要处理的照片'), findsOneWidget);
@@ -136,7 +138,11 @@ void main() {
     await tester.tap(find.text('打开示例照片'));
     await waitForLayer();
     await capture('studio');
-    expect(find.text('关闭照片'), findsOneWidget);
+    expect(find.text('关闭照片'), findsNothing);
+    expect(
+      tester.getCenter(find.byTooltip('关闭照片')).dx,
+      lessThan(tester.getCenter(find.byIcon(Icons.settings_outlined)).dx),
+    );
     expect(find.text('LEICA SL3'), findsOneWidget);
     await tester.tap(find.text('照片叠加'));
     await tester.pump();
