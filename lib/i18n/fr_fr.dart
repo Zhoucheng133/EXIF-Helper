@@ -54,7 +54,9 @@ const Map<String, String> frFR = {
   'device': 'Appareil et objectif',
   'exposure': 'Réglages de prise de vue',
   'clearGps': 'Effacer le lieu',
-  'changed': 'Ouvrir une autre photo annulera les modifications non exportées.',
+  'closePhoto': 'Fermer la photo',
+  'changed':
+      'Si vous continuez, les modifications non exportées seront perdues.',
   'discard': 'Ignorer',
   'cancel': 'Annuler',
   'ok': 'OK',

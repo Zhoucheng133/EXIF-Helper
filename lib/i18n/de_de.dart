@@ -53,8 +53,8 @@ const Map<String, String> deDE = {
   'device': 'Kamera und Objektiv',
   'exposure': 'Aufnahmedaten',
   'clearGps': 'Ort löschen',
-  'changed':
-      'Beim Öffnen eines anderen Fotos gehen nicht exportierte Änderungen verloren.',
+  'closePhoto': 'Foto schließen',
+  'changed': 'Beim Fortfahren gehen nicht exportierte Änderungen verloren.',
   'discard': 'Verwerfen',
   'cancel': 'Abbrechen',
   'ok': 'OK',

@@ -130,6 +130,7 @@ void main() {
     await tester.tap(find.text('打开示例照片'));
     await waitForLayer();
     await capture('studio');
+    expect(find.text('关闭照片'), findsOneWidget);
     expect(find.text('LEICA SL3'), findsOneWidget);
     await tester.tap(find.text('照片叠加'));
     await tester.pump();
@@ -193,6 +194,21 @@ void main() {
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     await waitForLayer();
     expect(find.text('39.9040°, 116.4070°'), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭照片'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoCanvas), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭照片'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('放弃修改'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(PhotoCanvas), findsOneWidget);
+    expect(find.text('JPEG  ·  PNG'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoCanvas), findsNothing);
+    expect(find.text('打开照片'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   }, skip: !desktop);
 }

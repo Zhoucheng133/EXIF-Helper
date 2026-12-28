@@ -36,14 +36,14 @@ class WindowBar extends StatelessWidget {
 class DocumentToolbar extends StatelessWidget {
   const DocumentToolbar({
     required this.photo,
-    required this.onOpen,
+    required this.onPhotoAction,
     required this.onSettings,
     required this.onExport,
     super.key,
   });
 
   final Photo? photo;
-  final VoidCallback? onOpen, onSettings, onExport;
+  final VoidCallback? onPhotoAction, onSettings, onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +81,21 @@ class DocumentToolbar extends StatelessWidget {
         const SizedBox(width: 16),
         if (narrow)
           IconButton(
-            tooltip: context.tr('open'),
-            onPressed: onOpen,
-            icon: const Icon(Icons.folder_open_rounded, size: 20),
+            tooltip: context.tr(photo == null ? 'open' : 'closePhoto'),
+            onPressed: onPhotoAction,
+            icon: Icon(
+              photo == null ? Icons.folder_open_rounded : Icons.close_rounded,
+              size: 20,
+            ),
           )
         else
           OutlinedButton.icon(
-            onPressed: onOpen,
-            icon: const Icon(Icons.folder_open_rounded, size: 18),
-            label: Text(context.tr('open')),
+            onPressed: onPhotoAction,
+            icon: Icon(
+              photo == null ? Icons.folder_open_rounded : Icons.close_rounded,
+              size: 18,
+            ),
+            label: Text(context.tr(photo == null ? 'open' : 'closePhoto')),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(40, 36),
               padding: const EdgeInsets.symmetric(horizontal: 13),

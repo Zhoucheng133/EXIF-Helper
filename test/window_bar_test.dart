@@ -46,7 +46,7 @@ void main() {
             const WindowBar(),
             DocumentToolbar(
               photo: photo,
-              onOpen: () => calls.add('open'),
+              onPhotoAction: () => calls.add('closePhoto'),
               onSettings: () => calls.add('settings'),
               onExport: () => calls.add('export'),
             ),
@@ -68,7 +68,7 @@ void main() {
         greaterThan(caption.bottom),
       );
       for (final icon in [
-        Icons.folder_open_rounded,
+        Icons.close_rounded,
         Icons.settings_outlined,
         Icons.file_download_outlined,
       ]) {
@@ -79,7 +79,7 @@ void main() {
         await tester.tap(find.byIcon(icon));
         await tester.pumpAndSettle();
       }
-      expect(calls, containsAllInOrder(['open', 'settings', 'export']));
+      expect(calls, containsAllInOrder(['closePhoto', 'settings', 'export']));
       expect(calls, isNot(contains('startDragging')));
       await tester.dragFrom(
         tester.getCenter(find.text(photo.filename)),

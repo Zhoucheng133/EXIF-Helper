@@ -78,6 +78,20 @@ class _WorkspaceState extends State<Workspace> {
         false;
   }
 
+  Future<void> _closePhoto() async {
+    if (busy || photo == null || !await _confirm() || !mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      previewId++;
+      _resetLocation();
+      mark.selected.remove('gps');
+      photo = null;
+      layer = null;
+      loadError = null;
+      tool = Tool.mark;
+    });
+  }
+
   Future<void> _open({String? path, bool sample = false}) async {
     if (busy) return;
     setState(() => busy = true);
@@ -372,15 +386,15 @@ class _WorkspaceState extends State<Workspace> {
               SizedBox(width: compact ? 1 : 10),
               if (tiny)
                 IconButton(
-                  tooltip: context.tr('open'),
-                  onPressed: _open,
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  tooltip: context.tr('closePhoto'),
+                  onPressed: _closePhoto,
+                  icon: const Icon(Icons.close_rounded),
                 )
               else
                 OutlinedButton.icon(
-                  onPressed: _open,
-                  icon: const Icon(Icons.add_rounded, size: 19),
-                  label: Text(context.tr('open')),
+                  onPressed: _closePhoto,
+                  icon: const Icon(Icons.close_rounded, size: 19),
+                  label: Text(context.tr('closePhoto')),
                 ),
               SizedBox(width: compact ? 6 : 12),
               if (tiny)
@@ -408,6 +422,16 @@ class _WorkspaceState extends State<Workspace> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  static Widget _pageTransition(Widget child, Animation<double> animation) {
+    return FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: .985, end: 1).animate(animation),
+        child: child,
       ),
     );
   }
@@ -503,59 +527,93 @@ class _WorkspaceState extends State<Workspace> {
             const LinearProgressIndicator(minHeight: 2)
           else
             const Divider(),
-          if (item == null)
-            Expanded(child: preview)
-          else if (compact) ...[
-            if (!keyboard)
-              SizedBox(
-                height: min(height * .415, 440),
-                child: ColoredBox(
-                  color: context.canvas,
-                  child: SafeArea(top: false, bottom: false, child: preview),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 400),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: _pageTransition,
+              child: ColoredBox(
+                key: ValueKey(item != null),
+                color: context.colors.surface,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (item == null)
+                      Expanded(child: preview)
+                    else if (compact) ...[
+                      if (!keyboard)
+                        SizedBox(
+                          height: min(height * .415, 440),
+                          child: ColoredBox(
+                            color: context.canvas,
+                            child: SafeArea(
+                              top: false,
+                              bottom: false,
+                              child: preview,
+                            ),
+                          ),
+                        ),
+                      SafeArea(
+                        top: false,
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: _tabs(true),
+                        ),
+                      ),
+                      const Divider(),
+                      Expanded(child: SafeArea(top: false, child: panel)),
+                    ] else
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: ColoredBox(
+                                color: context.canvas,
+                                child: SafeArea(
+                                  top: false,
+                                  right: false,
+                                  child: preview,
+                                ),
+                              ),
+                            ),
+                            VerticalDivider(width: 1, color: context.border),
+                            SizedBox(
+                              width:
+                                  insets.right +
+                                  (width * .305).clamp(
+                                    windowed ? 350 : 335,
+                                    394,
+                                  ),
+                              child: windowed
+                                  ? Column(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(12),
+                                          child: _tabs(true),
+                                        ),
+                                        const Divider(),
+                                        Expanded(child: panel),
+                                      ],
+                                    )
+                                  : SafeArea(
+                                      top: false,
+                                      left: false,
+                                      child: panel,
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            SafeArea(
-              top: false,
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: _tabs(true),
-              ),
             ),
-            const Divider(),
-            Expanded(child: SafeArea(top: false, child: panel)),
-          ] else
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: ColoredBox(
-                      color: context.canvas,
-                      child: SafeArea(top: false, right: false, child: preview),
-                    ),
-                  ),
-                  VerticalDivider(width: 1, color: context.border),
-                  SizedBox(
-                    width:
-                        insets.right +
-                        (width * .305).clamp(windowed ? 350 : 335, 394),
-                    child: windowed
-                        ? Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: _tabs(true),
-                              ),
-                              const Divider(),
-                              Expanded(child: panel),
-                            ],
-                          )
-                        : SafeArea(top: false, left: false, child: panel),
-                  ),
-                ],
-              ),
-            ),
+          ),
         ],
       ),
     );
@@ -566,7 +624,7 @@ class _WorkspaceState extends State<Workspace> {
         const WindowBar(),
         DocumentToolbar(
           photo: item,
-          onOpen: busy ? null : _open,
+          onPhotoAction: busy ? null : (item == null ? _open : _closePhoto),
           onSettings: busy ? null : _settings,
           onExport: busy || item == null || locating ? null : _save,
         ),

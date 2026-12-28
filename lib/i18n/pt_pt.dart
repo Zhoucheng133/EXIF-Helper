@@ -54,8 +54,8 @@ const Map<String, String> ptPT = {
   'device': 'Câmara e objetiva',
   'exposure': 'Definições de captura',
   'clearGps': 'Remover localização',
-  'changed':
-      'Ao abrir outra fotografia, perde as alterações que ainda não exportou.',
+  'closePhoto': 'Fechar foto',
+  'changed': 'Se continuar, perderá as alterações não exportadas.',
   'discard': 'Descartar',
   'cancel': 'Cancelar',
   'ok': 'OK',
