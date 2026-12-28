@@ -67,6 +67,7 @@ const Map<String, String> jaJP = {
   'zoomIn': '拡大',
   'zoomOut': '縮小',
   'full': '全画面表示',
+  'choosePhoto': '編集する写真を選択',
   'drop': 'ここに写真をドロップ',
   'success': '書き出しました',
   'saved': '写真に保存しました',

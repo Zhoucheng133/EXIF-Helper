@@ -70,6 +70,7 @@ const Map<String, String> frFR = {
   'zoomIn': 'Zoom avant',
   'zoomOut': 'Zoom arrière',
   'full': 'Plein écran',
+  'choosePhoto': 'Choisissez une photo',
   'drop': 'Déposez une photo ici',
   'success': 'Photo exportée',
   'saved': 'Enregistrée dans Photos',

@@ -67,6 +67,7 @@ const Map<String, String> zhTW = {
   'zoomIn': '放大',
   'zoomOut': '縮小',
   'full': '全螢幕預覽',
+  'choosePhoto': '選擇要處理的照片',
   'drop': '將照片拖放至此',
   'success': '已匯出',
   'saved': '已儲存至相簿',

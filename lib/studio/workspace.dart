@@ -8,6 +8,7 @@ import '../services/native_core.dart';
 import '../services/photo_files.dart';
 import 'design.dart';
 import 'inspector.dart';
+import 'import_panel.dart';
 import 'photo.dart';
 import 'preview.dart';
 import 'settings.dart';
@@ -459,56 +460,10 @@ class _WorkspaceState extends State<Workspace> {
             compact: compact,
           );
     final preview = item == null
-        ? ColoredBox(
-            color: context.canvas,
-            child: Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: max(24, max(insets.left, insets.right)),
-                  vertical: max(24, insets.bottom),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.add_photo_alternate_outlined,
-                      color: context.colors.primary,
-                      size: 56,
-                    ),
-                    const SizedBox(height: 16),
-                    if (windowed) ...[
-                      Text(
-                        context.tr('drop'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    Text(
-                      'JPEG  ·  PNG',
-                      style: TextStyle(color: context.subtle),
-                    ),
-                    const SizedBox(height: 22),
-                    FilledButton.icon(
-                      onPressed: busy ? null : _open,
-                      icon: const Icon(Icons.folder_open_rounded, size: 18),
-                      label: Text(context.tr('open')),
-                    ),
-                    if (loadError != null) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        loadError!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: context.colors.error),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+        ? ImportPanel(
+            desktop: windowed,
+            onOpen: busy ? null : _open,
+            error: loadError,
           )
         : PhotoCanvas(
             key: ObjectKey(item),
@@ -531,7 +486,7 @@ class _WorkspaceState extends State<Workspace> {
             child: AnimatedSwitcher(
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 400),
+                  : const Duration(milliseconds: 500),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: _pageTransition,

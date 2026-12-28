@@ -68,6 +68,7 @@ const Map<String, String> enUS = {
   'zoomIn': 'Zoom in',
   'zoomOut': 'Zoom out',
   'full': 'Full screen',
+  'choosePhoto': 'Choose a photo to edit',
   'drop': 'Drop a photo here',
   'success': 'Exported',
   'saved': 'Saved to Photos',

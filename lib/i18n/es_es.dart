@@ -69,6 +69,7 @@ const Map<String, String> esES = {
   'zoomIn': 'Acercar',
   'zoomOut': 'Alejar',
   'full': 'Pantalla completa',
+  'choosePhoto': 'Elige una foto',
   'drop': 'Suelta una foto aquí',
   'success': 'Foto exportada',
   'saved': 'Guardada en Fotos',

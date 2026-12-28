@@ -125,6 +125,12 @@ void main() {
     expect(find.text('拖放照片到此处'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await capture('empty');
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.text('选择要处理的照片'), findsOneWidget);
+    await capture('empty-phone');
+    tester.view.physicalSize = const Size(1200, 820);
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('打开示例照片'));

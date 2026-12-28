@@ -69,6 +69,7 @@ const Map<String, String> ptPT = {
   'zoomIn': 'Ampliar',
   'zoomOut': 'Reduzir',
   'full': 'Ecrã inteiro',
+  'choosePhoto': 'Escolha uma fotografia',
   'drop': 'Largue aqui uma fotografia',
   'success': 'Fotografia exportada',
   'saved': 'Guardada em Fotografias',

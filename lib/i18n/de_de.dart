@@ -68,6 +68,7 @@ const Map<String, String> deDE = {
   'zoomIn': 'Vergrößern',
   'zoomOut': 'Verkleinern',
   'full': 'Vollbild',
+  'choosePhoto': 'Foto zum Bearbeiten wählen',
   'drop': 'Foto hier ablegen',
   'success': 'Exportiert',
   'saved': 'In Fotos gesichert',

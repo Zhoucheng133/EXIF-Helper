@@ -67,6 +67,7 @@ const Map<String, String> koKR = {
   'zoomIn': '확대',
   'zoomOut': '축소',
   'full': '전체 화면',
+  'choosePhoto': '편집할 사진을 선택하세요',
   'drop': '여기에 사진을 놓으세요',
   'success': '내보내기 완료',
   'saved': '사진첩에 저장했습니다',

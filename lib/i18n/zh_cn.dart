@@ -67,6 +67,7 @@ const Map<String, String> zhCN = {
   'zoomIn': '放大',
   'zoomOut': '缩小',
   'full': '全屏预览',
+  'choosePhoto': '选择要处理的照片',
   'drop': '拖放照片到此处',
   'success': '已导出',
   'saved': '已保存到相册',

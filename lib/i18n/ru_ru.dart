@@ -68,6 +68,7 @@ const Map<String, String> ruRU = {
   'zoomIn': 'Увеличить',
   'zoomOut': 'Уменьшить',
   'full': 'На весь экран',
+  'choosePhoto': 'Выберите фото',
   'drop': 'Перетащите фото сюда',
   'success': 'Экспорт завершён',
   'saved': 'Сохранено в галерее',
