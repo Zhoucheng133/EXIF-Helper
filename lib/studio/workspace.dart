@@ -376,11 +376,13 @@ class _WorkspaceState extends State<Workspace> {
             const SizedBox(width: 5),
             if (photo != null)
               IconButton(
+                key: const ValueKey('closePhoto'),
                 tooltip: context.tr('closePhoto'),
                 onPressed: _closePhoto,
                 icon: Icon(Icons.close_rounded, size: 21, color: context.subtle),
               ),
             IconButton(
+              key: const ValueKey('settings'),
               tooltip: context.tr('settings'),
               onPressed: _settings,
               icon: Icon(
@@ -393,6 +395,7 @@ class _WorkspaceState extends State<Workspace> {
               SizedBox(width: compact ? 6 : 12),
               if (tiny)
                 IconButton.filled(
+                  key: const ValueKey('export'),
                   tooltip: context.tr('export'),
                   onPressed: photo == null || locating ? null : _save,
                   style: IconButton.styleFrom(

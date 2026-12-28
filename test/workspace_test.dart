@@ -206,6 +206,11 @@ void main() {
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     await waitForLayer();
     expect(find.text('39.9040°, 116.4070°'), findsOneWidget);
+    final settingsButton = find.widgetWithIcon(
+      IconButton,
+      Icons.settings_outlined,
+    );
+    final settingsBeforeClose = tester.element(settingsButton);
     await tester.tap(find.byTooltip('关闭照片'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('取消'));
@@ -217,6 +222,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(PhotoCanvas), findsOneWidget);
+    expect(tester.element(settingsButton), same(settingsBeforeClose));
     expect(find.text('JPEG  ·  PNG'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byType(PhotoCanvas), findsNothing);
