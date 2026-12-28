@@ -396,21 +396,25 @@ class _WorkspaceState extends State<Workspace> {
                   tooltip: context.tr('export'),
                   onPressed: photo == null || locating ? null : _save,
                   style: IconButton.styleFrom(
+                    minimumSize: const Size.square(44),
                     foregroundColor: Colors.white,
                     backgroundColor: const Color(0xff595be3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  icon: const Icon(Icons.file_download_outlined, size: 20),
+                  icon: const Icon(Icons.save_outlined, size: 20),
                 )
               else
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(40, 44),
+                  ),
                   onPressed: photo == null || locating ? null : _save,
-                  icon: const Icon(Icons.file_download_outlined, size: 19),
+                  icon: const Icon(Icons.save_outlined, size: 20),
                   label: Text(
                     context.tr('export'),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontWeight: FontWeight.normal),
                   ),
                 ),
             ],

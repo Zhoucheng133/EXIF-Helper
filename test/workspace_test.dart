@@ -50,7 +50,7 @@ void main() {
       final settings = tester.getRect(find.byIcon(Icons.settings_outlined));
       expect(settings.right, lessThanOrEqualTo(size.width - padding.right));
       expect(settings.top, greaterThanOrEqualTo(padding.top));
-      expect(find.byIcon(Icons.file_download_outlined), findsNothing);
+      expect(find.byIcon(Icons.save_outlined), findsNothing);
       expect(tester.takeException(), isNull);
     }
   });
@@ -182,7 +182,7 @@ void main() {
     );
     await tester.tap(find.text('移除 EXIF'));
     await tester.pumpAndSettle();
-    expect(find.text('导出无 EXIF 的副本'), findsOneWidget);
+    expect(find.text('保存无 EXIF 的副本'), findsOneWidget);
     await tester.tap(find.text('编辑 EXIF'));
     await tester.pumpAndSettle();
     for (final (key, value) in [

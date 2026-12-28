@@ -102,13 +102,13 @@ class DocumentToolbar extends StatelessWidget {
         FilledButton.icon(
           onPressed: onExport,
           style: FilledButton.styleFrom(
-            minimumSize: const Size(40, 36),
+            minimumSize: const Size(40, 44),
             padding: const EdgeInsets.symmetric(horizontal: 15),
           ),
-          icon: const Icon(Icons.file_download_outlined, size: 18),
+          icon: const Icon(Icons.save_rounded, size: 20),
           label: Text(
             context.tr('export'),
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.normal),
           ),
         ),
       ],

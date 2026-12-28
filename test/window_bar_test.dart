@@ -70,7 +70,7 @@ void main() {
       for (final icon in [
         Icons.close_rounded,
         Icons.settings_outlined,
-        Icons.file_download_outlined,
+        Icons.save_outlined,
       ]) {
         expect(
           tester.getRect(find.byIcon(icon)).top,
