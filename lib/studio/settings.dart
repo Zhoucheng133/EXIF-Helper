@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../i18n/strings.dart';
+import 'about_dialog.dart';
 import 'design.dart';
 
 class Preferences extends StatefulWidget {
@@ -72,23 +73,22 @@ class _PreferencesState extends State<Preferences> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.code_rounded),
-              title: Text(context.tr('source')),
-              onTap: () => launchUrl(
-                Uri.parse('https://github.com/Zhoucheng133/EXIF-Helper'),
-                mode: LaunchMode.externalApplication,
-              ),
-            ),
-            ListTile(
               leading: const Icon(Icons.info_outline),
               title: Text(context.tr('about')),
               onTap: () async {
                 final info = await PackageInfo.fromPlatform();
                 if (context.mounted) {
-                  showAboutDialog(
+                  showDialog<void>(
                     context: context,
-                    applicationVersion: info.version,
-                    applicationIcon: Image.asset('assets/icon.png', width: 52),
+                    builder: (_) => ExifAboutDialog(
+                      version: info.version,
+                      onGitHub: () => launchUrl(
+                        Uri.parse(
+                          'https://github.com/Zhoucheng133/EXIF-Helper',
+                        ),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                    ),
                   );
                 }
               },

@@ -76,7 +76,6 @@ const Map<String, String> zhCN = {
   'unsupported': '请打开 JPEG 或 PNG 照片。',
   'noChange': '请先修改一个字段',
   'editHint': '留空可删除对应信息，修改也会用于水印预览。',
-  'source': '源代码',
   'restoreSample': '打开示例照片',
   'retry': '重试',
   'missingCore': '请先运行 build_core.sh 构建对应平台的核心库。',

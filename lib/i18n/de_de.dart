@@ -78,7 +78,6 @@ const Map<String, String> deDE = {
   'noChange': 'Ändere vor dem Export ein Feld.',
   'editHint':
       'Leere ein Feld, um den Wert zu löschen. Änderungen erscheinen auch in der Wasserzeichenvorschau.',
-  'source': 'Quellcode',
   'restoreSample': 'Beispielfoto öffnen',
   'retry': 'Erneut versuchen',
   'missingCore': 'Führe zuerst build_core.sh für diese Plattform aus.',

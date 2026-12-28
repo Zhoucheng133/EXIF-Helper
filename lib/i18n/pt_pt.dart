@@ -79,7 +79,6 @@ const Map<String, String> ptPT = {
   'noChange': 'Edite um campo antes de exportar.',
   'editHint':
       'Deixe o campo em branco para apagar o valor. As alterações também aparecem na pré-visualização da marca de água.',
-  'source': 'Código-fonte',
   'restoreSample': 'Abrir foto de exemplo',
   'retry': 'Tentar novamente',
   'missingCore':

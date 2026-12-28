@@ -78,7 +78,6 @@ const Map<String, String> enUS = {
   'noChange': 'Edit a field before exporting',
   'editHint':
       'Clear a value to delete it. Edits also appear in the watermark preview.',
-  'source': 'Source code',
   'restoreSample': 'Open sample photo',
   'retry': 'Retry',
   'missingCore': 'Run build_core.sh for this platform first.',

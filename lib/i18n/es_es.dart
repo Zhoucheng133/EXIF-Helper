@@ -79,7 +79,6 @@ const Map<String, String> esES = {
   'noChange': 'Modifica un campo antes de exportar.',
   'editHint':
       'Deja un campo en blanco para borrarlo. Los cambios también se ven en la vista previa de la marca de agua.',
-  'source': 'Código fuente',
   'restoreSample': 'Abrir foto de ejemplo',
   'retry': 'Reintentar',
   'missingCore': 'Primero ejecuta build_core.sh para esta plataforma.',

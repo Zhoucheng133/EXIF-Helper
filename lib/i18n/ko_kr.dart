@@ -76,7 +76,6 @@ const Map<String, String> koKR = {
   'unsupported': 'JPEG 또는 PNG 사진을 열어 주세요.',
   'noChange': '내보내기 전에 항목을 수정하세요',
   'editHint': '값을 비우면 해당 정보가 삭제됩니다. 변경 사항은 워터마크 미리보기에도 반영됩니다.',
-  'source': '소스 코드',
   'restoreSample': '예시 사진 열기',
   'retry': '다시 시도',
   'missingCore': '먼저 build_core.sh를 실행하여 이 플랫폼의 코어 라이브러리를 빌드하세요.',

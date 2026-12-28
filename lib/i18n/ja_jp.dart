@@ -76,7 +76,6 @@ const Map<String, String> jaJP = {
   'unsupported': 'JPEG または PNG の写真を開いてください。',
   'noChange': '書き出す前に項目を編集してください',
   'editHint': '空欄にするとその情報を削除できます。変更は透かしのプレビューにも反映されます。',
-  'source': 'ソースコード',
   'restoreSample': 'サンプル写真を開く',
   'retry': '再試行',
   'missingCore': '先に build_core.sh を実行し、この環境用のコアライブラリをビルドしてください。',

@@ -76,7 +76,6 @@ const Map<String, String> zhTW = {
   'unsupported': '請開啟 JPEG 或 PNG 照片。',
   'noChange': '請先修改一個欄位',
   'editHint': '留空即可刪除對應資訊，變更也會套用至浮水印預覽。',
-  'source': '原始碼',
   'restoreSample': '開啟範例照片',
   'retry': '重試',
   'missingCore': '請先執行 build_core.sh 建置此平台的核心函式庫。',

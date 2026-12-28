@@ -80,7 +80,6 @@ const Map<String, String> frFR = {
   'noChange': 'Modifiez un champ avant d’exporter.',
   'editHint':
       'Videz un champ pour supprimer sa valeur. Les modifications apparaissent aussi dans l’aperçu du filigrane.',
-  'source': 'Code source',
   'restoreSample': 'Ouvrir la photo d’exemple',
   'retry': 'Réessayer',
   'missingCore': 'Exécutez d’abord build_core.sh pour cette plateforme.',
