@@ -59,61 +59,95 @@ class DocumentToolbar extends StatelessWidget {
     );
   }
 
-  Widget _actions(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Row(
-      children: [
-        IgnorePointer(
-          child: Image.asset('assets/icon.png', width: 36, cacheWidth: 108),
+  Widget _actions(BuildContext context) {
+    final close = context.tr('closePhoto');
+    final save = context.tr('export');
+    final labelStyle = Theme.of(
+      context,
+    ).textTheme.labelLarge!.copyWith(fontWeight: FontWeight.normal);
+    final labelWidth = [close, save]
+        .map(
+          (label) => TextPainter.computeWidth(
+            text: TextSpan(text: label, style: labelStyle),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          ),
+        )
+        .reduce((a, b) => a > b ? a : b);
+    // Reserve the same space for both translations, icon, gap and padding.
+    final buttonStyle = ButtonStyle(
+      textStyle: WidgetStatePropertyAll(labelStyle),
+      minimumSize: const WidgetStatePropertyAll(Size(40, 36)),
+      fixedSize: WidgetStatePropertyAll(
+        Size(
+          (labelWidth.ceilToDouble() + 18 + 8 + 24).clamp(
+            0.0,
+            MediaQuery.sizeOf(context).width * .18,
+          ),
+          36,
         ),
-        const SizedBox(width: 6),
-        const IgnorePointer(
-          child: Text(
-            'EXIF Helper',
-            style: TextStyle(
-              fontSize: 17,
-              letterSpacing: -.5,
-              fontWeight: FontWeight.bold,
+      ),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 12),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+          IgnorePointer(
+            child: Image.asset('assets/icon.png', width: 36, cacheWidth: 108),
+          ),
+          const SizedBox(width: 6),
+          const IgnorePointer(
+            child: Text(
+              'EXIF Helper',
+              style: TextStyle(
+                fontSize: 17,
+                letterSpacing: -.5,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: IgnorePointer(
-              child: photo == null
-                  ? const SizedBox.shrink()
-                  : _DocumentTitle(photo!),
+          if (photo != null) ...[
+            const SizedBox(width: 16),
+            OutlinedButton.icon(
+              onPressed: onClosePhoto,
+              style: buttonStyle,
+              icon: const Icon(Icons.close_rounded, size: 18),
+              label: FittedBox(fit: BoxFit.scaleDown, child: Text(close)),
+            ),
+          ],
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: IgnorePointer(
+                child: photo == null
+                    ? const SizedBox.shrink()
+                    : _DocumentTitle(photo!),
+              ),
             ),
           ),
-        ),
-        if (photo != null)
           IconButton(
-            tooltip: context.tr('closePhoto'),
-            onPressed: onClosePhoto,
-            icon: Icon(Icons.close_rounded, size: 20, color: context.subtle),
+            tooltip: context.tr('settings'),
+            onPressed: onSettings,
+            icon: Icon(
+              Icons.settings_outlined,
+              size: 20,
+              color: context.subtle,
+            ),
           ),
-        IconButton(
-          tooltip: context.tr('settings'),
-          onPressed: onSettings,
-          icon: Icon(Icons.settings_outlined, size: 20, color: context.subtle),
-        ),
-        const SizedBox(width: 8),
-        FilledButton.icon(
-          onPressed: onExport,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(40, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 15),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            onPressed: onExport,
+            style: buttonStyle,
+            icon: const Icon(Icons.save_rounded, size: 18),
+            label: FittedBox(fit: BoxFit.scaleDown, child: Text(save)),
           ),
-          icon: const Icon(Icons.save_rounded, size: 20),
-          label: Text(
-            context.tr('export'),
-            style: const TextStyle(fontWeight: FontWeight.normal),
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _DocumentTitle extends StatelessWidget {

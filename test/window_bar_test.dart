@@ -67,10 +67,14 @@ void main() {
         tester.getRect(find.text(photo.filename)).top,
         greaterThan(caption.bottom),
       );
+      expect(
+        tester.getCenter(find.byIcon(Icons.close_rounded)).dx,
+        lessThan(tester.getCenter(find.text(photo.filename)).dx),
+      );
       for (final icon in [
         Icons.close_rounded,
         Icons.settings_outlined,
-        Icons.save_outlined,
+        Icons.save_rounded,
       ]) {
         expect(
           tester.getRect(find.byIcon(icon)).top,

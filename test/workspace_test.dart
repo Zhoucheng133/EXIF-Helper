@@ -138,10 +138,10 @@ void main() {
     await tester.tap(find.text('打开示例照片'));
     await waitForLayer();
     await capture('studio');
-    expect(find.text('关闭照片'), findsNothing);
+    expect(find.text('关闭照片'), findsOneWidget);
     expect(
-      tester.getCenter(find.byTooltip('关闭照片')).dx,
-      lessThan(tester.getCenter(find.byIcon(Icons.settings_outlined)).dx),
+      tester.getSize(find.widgetWithText(OutlinedButton, '关闭照片')),
+      tester.getSize(find.widgetWithText(FilledButton, '保存照片')),
     );
     expect(find.text('LEICA SL3'), findsOneWidget);
     await tester.tap(find.text('照片叠加'));
