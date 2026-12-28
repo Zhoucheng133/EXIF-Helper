@@ -65,86 +65,115 @@ class DocumentToolbar extends StatelessWidget {
     final labelStyle = Theme.of(
       context,
     ).textTheme.labelLarge!.copyWith(fontWeight: FontWeight.normal);
+    const brandStyle = TextStyle(
+      fontSize: 17,
+      letterSpacing: -.5,
+      fontWeight: FontWeight.bold,
+    );
+    double textWidth(String text, TextStyle style) => TextPainter.computeWidth(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    ).ceilToDouble();
     final labelWidth = [close, save]
-        .map(
-          (label) => TextPainter.computeWidth(
-            text: TextSpan(text: label, style: labelStyle),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-          ),
-        )
+        .map((label) => textWidth(label, labelStyle))
         .reduce((a, b) => a > b ? a : b);
+    final buttonWidth = (labelWidth + 18 + 8 + 24).clamp(
+      0.0,
+      MediaQuery.sizeOf(context).width * .18,
+    );
     // Reserve the same space for both translations, icon, gap and padding.
     final buttonStyle = ButtonStyle(
       textStyle: WidgetStatePropertyAll(labelStyle),
       minimumSize: const WidgetStatePropertyAll(Size(40, 36)),
-      fixedSize: WidgetStatePropertyAll(
-        Size(
-          (labelWidth.ceilToDouble() + 18 + 8 + 24).clamp(
-            0.0,
-            MediaQuery.sizeOf(context).width * .18,
-          ),
-          36,
-        ),
-      ),
+      fixedSize: WidgetStatePropertyAll(Size(buttonWidth, 36)),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 12),
       ),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
-        children: [
-          IgnorePointer(
-            child: Image.asset('assets/icon.png', width: 36, cacheWidth: 108),
-          ),
-          const SizedBox(width: 6),
-          const IgnorePointer(
-            child: Text(
-              'EXIF Helper',
-              style: TextStyle(
-                fontSize: 17,
-                letterSpacing: -.5,
-                fontWeight: FontWeight.bold,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Equal side columns keep the document centered even with a long filename.
+          final leftWidth =
+              36 + 6 + textWidth('EXIF Helper', brandStyle) + 16 + buttonWidth;
+          final titleWidth = (constraints.maxWidth - 2 * (leftWidth + 16))
+              .clamp(150.0, constraints.maxWidth);
+          return Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    IgnorePointer(
+                      child: Image.asset(
+                        'assets/icon.png',
+                        width: 36,
+                        cacheWidth: 108,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Flexible(
+                      child: IgnorePointer(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('EXIF Helper', style: brandStyle),
+                        ),
+                      ),
+                    ),
+                    if (photo != null) ...[
+                      const SizedBox(width: 16),
+                      OutlinedButton.icon(
+                        onPressed: onClosePhoto,
+                        style: buttonStyle,
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(close),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                    ],
+                  ],
+                ),
               ),
-            ),
-          ),
-          if (photo != null) ...[
-            const SizedBox(width: 16),
-            OutlinedButton.icon(
-              onPressed: onClosePhoto,
-              style: buttonStyle,
-              icon: const Icon(Icons.close_rounded, size: 18),
-              label: FittedBox(fit: BoxFit.scaleDown, child: Text(close)),
-            ),
-          ],
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: IgnorePointer(
-                child: photo == null
-                    ? const SizedBox.shrink()
-                    : _DocumentTitle(photo!),
+              if (photo != null)
+                SizedBox(
+                  width: titleWidth,
+                  child: IgnorePointer(child: _DocumentTitle(photo!)),
+                ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      tooltip: context.tr('settings'),
+                      onPressed: onSettings,
+                      icon: Icon(
+                        Icons.settings_outlined,
+                        size: 20,
+                        color: context.subtle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.icon(
+                      onPressed: onExport,
+                      style: buttonStyle,
+                      icon: const Icon(Icons.save_rounded, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(save),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ),
-          IconButton(
-            tooltip: context.tr('settings'),
-            onPressed: onSettings,
-            icon: Icon(
-              Icons.settings_outlined,
-              size: 20,
-              color: context.subtle,
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            onPressed: onExport,
-            style: buttonStyle,
-            icon: const Icon(Icons.save_rounded, size: 18),
-            label: FittedBox(fit: BoxFit.scaleDown, child: Text(save)),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

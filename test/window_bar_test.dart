@@ -57,6 +57,21 @@ void main() {
       final windows = platform == TargetPlatform.windows;
       expect(buttons, findsNWidgets(windows ? 3 : 0));
       expect(find.text(photo.filename), findsOneWidget);
+      final toolbar = tester.getRect(find.byType(DocumentToolbar));
+      final filename = tester.getRect(find.text(photo.filename));
+      final badge = tester.getRect(find.text('Sample'));
+      expect(
+        (filename.left + badge.right + 6) / 2,
+        closeTo(toolbar.center.dx, 0.01),
+      );
+      expect(
+        tester.getCenter(find.textContaining('6240')).dx,
+        toolbar.center.dx,
+      );
+      expect(
+        filename.left,
+        greaterThan(tester.getRect(find.byType(OutlinedButton)).right),
+      );
       final caption = tester.getRect(find.byType(WindowBar));
       expect(caption.height, kWindowCaptionHeight);
       expect(
