@@ -1,9 +1,9 @@
 更新内容：
-- 改进一些样式
-- 改进一些翻译
-- 改进页面切换逻辑
+- 添加一些过渡动画
+- 改进编辑EXIF信息的时间戳选择器
+- 修复macOS上菜单栏功能失效的问题
 
 Changelog:
-- Refined the app’s visual styling.
-- Improved several translations.
-- Updated how the app switches between pages.
+- Added some transition animations
+- Improved the timestamp picker for editing EXIF data
+- Fixed the menu bar functionality not working on macOS
