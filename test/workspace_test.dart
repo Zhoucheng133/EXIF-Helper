@@ -155,7 +155,23 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('照片叠加'));
     await tester.pump();
+    final overlayLayer = find.byKey(const ValueKey('overlay'));
+    final barLayer = find.byKey(const ValueKey('bar'));
+    for (var i = 0; i < 80 && overlayLayer.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(barLayer, findsOneWidget);
+    final fade = find.descendant(
+      of: overlayLayer,
+      matching: find.byType(Opacity),
+    );
+    expect(tester.widget<Opacity>(fade).opacity, inExclusiveRange(0, 1));
     await capture('overlay');
+    expect(barLayer, findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(
       tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).layer?.overlay,

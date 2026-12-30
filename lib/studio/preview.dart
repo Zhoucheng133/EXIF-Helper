@@ -26,13 +26,43 @@ class PhotoCanvas extends StatefulWidget {
   State<PhotoCanvas> createState() => _PhotoCanvasState();
 }
 
-class _PhotoCanvasState extends State<PhotoCanvas> {
+class _PhotoCanvasState extends State<PhotoCanvas>
+    with SingleTickerProviderStateMixin {
+  // 0 = overlay, 1 = bottom bar. Reverse in place on rapid switches.
+  late final barProgress = AnimationController(
+    vsync: this,
+    value: widget.layer?.overlay == false ? 1 : 0,
+    duration: const Duration(milliseconds: 280),
+  );
+  Layer? outgoing;
+
+  @override
+  void didUpdateWidget(PhotoCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.layer;
+    final next = widget.layer;
+    if (previous?.overlay == next?.overlay) return;
+    if (previous == null ||
+        next == null ||
+        MediaQuery.disableAnimationsOf(context)) {
+      outgoing = null;
+      barProgress.value = next?.overlay == false ? 1 : 0;
+      return;
+    }
+    outgoing = previous;
+    final animation = next.overlay
+        ? barProgress.reverse()
+        : barProgress.forward();
+    animation.then<void>((_) => outgoing = null);
+  }
+
   final transform = TransformationController();
   bool original = false;
   Size viewport = Size.zero;
 
   @override
   void dispose() {
+    barProgress.dispose();
     transform.dispose();
     super.dispose();
   }
@@ -55,12 +85,14 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
             ..multiply(transform.value));
   }
 
-  Widget picture(BuildContext context) {
+  Widget picture(BuildContext context, Widget? child) {
     final photo = widget.photo;
     final layer = original ? null : widget.layer;
     final imageRatio = photo.height / photo.width;
-    final ratio =
-        imageRatio + (layer == null || layer.overlay ? 0 : layer.ratio);
+    final bar = layer == null ? null : (layer.overlay ? outgoing : layer);
+    final overlay = layer == null ? null : (layer.overlay ? layer : outgoing);
+    final progress = Curves.easeInOutCubic.transform(barProgress.value);
+    final ratio = imageRatio + (bar?.ratio ?? 0) * progress;
     final maxDecode = widget.fullscreen ? 3600 : 2000;
     return LayoutBuilder(
       builder: (context, box) {
@@ -119,18 +151,26 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
                             Center(child: Text(context.tr('unsupported'))),
                       ),
                     ),
-                    if (layer != null)
+                    if (overlay != null)
                       Positioned(
+                        key: const ValueKey('overlay'),
                         left: 0,
                         right: 0,
-                        bottom: 0,
-                        height: width * layer.ratio,
-                        child: Image.memory(
-                          layer.png,
-                          fit: BoxFit.fill,
-                          gaplessPlayback: true,
-                          filterQuality: FilterQuality.medium,
+                        bottom: width * (ratio - imageRatio),
+                        height: width * overlay.ratio,
+                        child: Opacity(
+                          opacity: 1 - progress,
+                          child: _watermark(overlay),
                         ),
+                      ),
+                    if (bar != null)
+                      Positioned(
+                        key: const ValueKey('bar'),
+                        left: 0,
+                        right: 0,
+                        top: width * imageRatio,
+                        height: width * bar.ratio,
+                        child: _watermark(bar),
                       ),
                   ],
                 ),
@@ -141,6 +181,13 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
       },
     );
   }
+
+  Widget _watermark(Layer layer) => Image.memory(
+    layer.png,
+    fit: BoxFit.fill,
+    gaplessPlayback: true,
+    filterQuality: FilterQuality.medium,
+  );
 
   Widget toolbar(BuildContext context) {
     final compact = widget.compact;
@@ -258,7 +305,10 @@ class _PhotoCanvasState extends State<PhotoCanvas> {
                   margin,
                   compact ? 68 : 94,
                 ),
-                child: picture(context),
+                child: AnimatedBuilder(
+                  animation: barProgress,
+                  builder: picture,
+                ),
               ),
             ),
           ),
