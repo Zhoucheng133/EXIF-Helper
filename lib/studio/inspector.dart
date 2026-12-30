@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../i18n/strings.dart';
 import '../services/geocoding.dart';
+import 'capture_time_field.dart';
 import 'design.dart';
 import 'photo.dart';
 
@@ -603,7 +604,14 @@ class _EditFormState extends State<_EditForm> {
         ],
       ),
       field('focal35', unit: 'mm'),
-      field('captureTime', hint: '2025-10-18 17:42:08'),
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: CaptureTimeField(
+          key: ValueKey((reset, 'captureTime')),
+          photo: photo,
+          onChange: widget.onChange,
+        ),
+      ),
       const SizedBox(height: 16),
       Section(
         context.tr('gps'),

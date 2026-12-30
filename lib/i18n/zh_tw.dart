@@ -32,6 +32,7 @@ const Map<String, String> zhTW = {
   'exposureTime': '快門速度',
   'iso': 'ISO',
   'captureTime': '拍攝時間',
+  'second': '秒',
   'gps': 'GPS 位置',
   'coordinates': '經緯度',
   'country': '國家或地區',

@@ -32,6 +32,7 @@ const Map<String, String> jaJP = {
   'exposureTime': 'シャッター速度',
   'iso': 'ISO 感度',
   'captureTime': '撮影日時',
+  'second': '秒',
   'gps': 'GPS 位置情報',
   'coordinates': '緯度・経度',
   'country': '国・地域',

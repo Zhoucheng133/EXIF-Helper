@@ -32,6 +32,7 @@ const Map<String, String> deDE = {
   'exposureTime': 'Belichtungszeit',
   'iso': 'ISO',
   'captureTime': 'Aufnahmezeit',
+  'second': 'Sekunde',
   'gps': 'GPS-Position',
   'coordinates': 'Koordinaten',
   'country': 'Land oder Region',

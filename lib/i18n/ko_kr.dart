@@ -32,6 +32,7 @@ const Map<String, String> koKR = {
   'exposureTime': '셔터 속도',
   'iso': 'ISO 감도',
   'captureTime': '촬영 일시',
+  'second': '초',
   'gps': 'GPS 위치',
   'coordinates': '위도·경도',
   'country': '국가 또는 지역',

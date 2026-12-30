@@ -32,6 +32,7 @@ const Map<String, String> ptPT = {
   'exposureTime': 'Tempo de exp.',
   'iso': 'ISO',
   'captureTime': 'Data e hora',
+  'second': 'Segundo',
   'gps': 'Localização GPS',
   'coordinates': 'Coordenadas',
   'country': 'País ou região',

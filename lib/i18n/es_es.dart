@@ -32,6 +32,7 @@ const Map<String, String> esES = {
   'exposureTime': 'Velocidad',
   'iso': 'ISO',
   'captureTime': 'Fecha y hora',
+  'second': 'Segundo',
   'gps': 'Ubicación GPS',
   'coordinates': 'Coordenadas',
   'country': 'País o región',

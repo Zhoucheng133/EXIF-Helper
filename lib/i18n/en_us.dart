@@ -32,6 +32,7 @@ const Map<String, String> enUS = {
   'exposureTime': 'Shutter',
   'iso': 'ISO',
   'captureTime': 'Date taken',
+  'second': 'Second',
   'gps': 'GPS location',
   'coordinates': 'Coordinates',
   'country': 'Country or region',

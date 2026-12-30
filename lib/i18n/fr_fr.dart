@@ -32,6 +32,7 @@ const Map<String, String> frFR = {
   'exposureTime': 'Vitesse',
   'iso': 'ISO',
   'captureTime': 'Date et heure',
+  'second': 'Seconde',
   'gps': 'Position GPS',
   'coordinates': 'Coordonnées',
   'country': 'Pays ou région',

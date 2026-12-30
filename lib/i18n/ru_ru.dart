@@ -32,6 +32,7 @@ const Map<String, String> ruRU = {
   'exposureTime': 'Выдержка',
   'iso': 'ISO',
   'captureTime': 'Дата и время',
+  'second': 'Секунды',
   'gps': 'Место съёмки',
   'coordinates': 'Координаты',
   'country': 'Страна или регион',

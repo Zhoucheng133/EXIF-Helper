@@ -32,6 +32,7 @@ const Map<String, String> zhCN = {
   'exposureTime': '快门速度',
   'iso': 'ISO',
   'captureTime': '拍摄时间',
+  'second': '秒',
   'gps': 'GPS 位置',
   'coordinates': '经纬度',
   'country': '国家或地区',

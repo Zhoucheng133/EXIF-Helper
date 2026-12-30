@@ -26,34 +26,57 @@ class PhotoCanvas extends StatefulWidget {
   State<PhotoCanvas> createState() => _PhotoCanvasState();
 }
 
+// Keep the outgoing PNG until its exit animation finishes. Each style can
+// reverse independently, including when the user changes tools mid-transition.
+class _LayerTransition {
+  _LayerTransition(TickerProvider vsync, this.layer)
+    : controller = AnimationController(
+        vsync: vsync,
+        value: layer == null ? 0 : 1,
+        duration: const Duration(milliseconds: 280),
+      ) {
+    controller.addStatusListener((status) {
+      if (status == AnimationStatus.dismissed) layer = null;
+    });
+  }
+
+  final AnimationController controller;
+  Layer? layer;
+  double get progress => Curves.easeInOutCubic.transform(controller.value);
+
+  void update(Layer? next, {required bool animate}) {
+    if (next != null) layer = next;
+    if (!animate) {
+      layer = next;
+      controller.value = next == null ? 0 : 1;
+    } else if (next != null) {
+      controller.forward();
+    } else {
+      controller.reverse();
+    }
+  }
+}
+
 class _PhotoCanvasState extends State<PhotoCanvas>
-    with SingleTickerProviderStateMixin {
-  // 0 = overlay, 1 = bottom bar. Reverse in place on rapid switches.
-  late final barProgress = AnimationController(
-    vsync: this,
-    value: widget.layer?.overlay == false ? 1 : 0,
-    duration: const Duration(milliseconds: 280),
-  );
-  Layer? outgoing;
+    with TickerProviderStateMixin {
+  Layer? get barLayer => widget.layer?.overlay == false ? widget.layer : null;
+  Layer? get overlayLayer =>
+      widget.layer?.overlay == true ? widget.layer : null;
+
+  late final barTransition = _LayerTransition(this, barLayer);
+  late final overlayTransition = _LayerTransition(this, overlayLayer);
+  late final transitions = Listenable.merge([
+    barTransition.controller,
+    overlayTransition.controller,
+  ]);
 
   @override
   void didUpdateWidget(PhotoCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final previous = oldWidget.layer;
-    final next = widget.layer;
-    if (previous?.overlay == next?.overlay) return;
-    if (previous == null ||
-        next == null ||
-        MediaQuery.disableAnimationsOf(context)) {
-      outgoing = null;
-      barProgress.value = next?.overlay == false ? 1 : 0;
-      return;
-    }
-    outgoing = previous;
-    final animation = next.overlay
-        ? barProgress.reverse()
-        : barProgress.forward();
-    animation.then<void>((_) => outgoing = null);
+    if (oldWidget.layer == widget.layer) return;
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    barTransition.update(barLayer, animate: animate);
+    overlayTransition.update(overlayLayer, animate: animate);
   }
 
   final transform = TransformationController();
@@ -62,7 +85,8 @@ class _PhotoCanvasState extends State<PhotoCanvas>
 
   @override
   void dispose() {
-    barProgress.dispose();
+    barTransition.controller.dispose();
+    overlayTransition.controller.dispose();
     transform.dispose();
     super.dispose();
   }
@@ -87,12 +111,10 @@ class _PhotoCanvasState extends State<PhotoCanvas>
 
   Widget picture(BuildContext context, Widget? child) {
     final photo = widget.photo;
-    final layer = original ? null : widget.layer;
     final imageRatio = photo.height / photo.width;
-    final bar = layer == null ? null : (layer.overlay ? outgoing : layer);
-    final overlay = layer == null ? null : (layer.overlay ? layer : outgoing);
-    final progress = Curves.easeInOutCubic.transform(barProgress.value);
-    final ratio = imageRatio + (bar?.ratio ?? 0) * progress;
+    final bar = original ? null : barTransition.layer;
+    final overlay = original ? null : overlayTransition.layer;
+    final ratio = imageRatio + (bar?.ratio ?? 0) * barTransition.progress;
     final maxDecode = widget.fullscreen ? 3600 : 2000;
     return LayoutBuilder(
       builder: (context, box) {
@@ -159,7 +181,7 @@ class _PhotoCanvasState extends State<PhotoCanvas>
                         bottom: width * (ratio - imageRatio),
                         height: width * overlay.ratio,
                         child: Opacity(
-                          opacity: 1 - progress,
+                          opacity: overlayTransition.progress,
                           child: _watermark(overlay),
                         ),
                       ),
@@ -306,7 +328,7 @@ class _PhotoCanvasState extends State<PhotoCanvas>
                   compact ? 68 : 94,
                 ),
                 child: AnimatedBuilder(
-                  animation: barProgress,
+                  animation: transitions,
                   builder: picture,
                 ),
               ),

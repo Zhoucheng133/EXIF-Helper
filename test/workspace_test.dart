@@ -178,12 +178,20 @@ void main() {
       isTrue,
     );
     await tester.tap(find.text('编辑 EXIF'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(tester.widget<Opacity>(fade).opacity, inExclusiveRange(0, 1));
     await tester.pumpAndSettle();
+    expect(overlayLayer, findsNothing);
     await tester.enterText(find.byType(TextFormField).at(1), 'SL3-S');
     await tester.pump();
     await capture('edit');
     await tester.tap(find.text('水印'));
     await waitForLayer();
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(tester.widget<Opacity>(fade).opacity, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Opacity>(fade).opacity, 1);
     expect(find.text('SL3-S'), findsOneWidget);
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
@@ -196,9 +204,25 @@ void main() {
       tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).layer?.overlay,
       isFalse,
     );
+    final previewStack = find
+        .ancestor(of: barLayer, matching: find.byType(Stack))
+        .first;
+    double visibleBarHeight() =>
+        tester.getBottomLeft(previewStack).dy - tester.getTopLeft(barLayer).dy;
+    final fullBarHeight = visibleBarHeight();
     await tester.tap(find.text('移除 EXIF'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(visibleBarHeight(), inExclusiveRange(0, fullBarHeight));
     await tester.pumpAndSettle();
+    expect(barLayer, findsNothing);
     expect(find.text('保存无 EXIF 的副本'), findsOneWidget);
+    await tester.tap(find.text('水印'));
+    await waitForLayer();
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(visibleBarHeight(), inExclusiveRange(0, fullBarHeight));
+    await tester.pumpAndSettle();
+    expect(visibleBarHeight(), closeTo(fullBarHeight, 0.01));
     await tester.tap(find.text('编辑 EXIF'));
     await tester.pumpAndSettle();
     for (final (key, value) in [
