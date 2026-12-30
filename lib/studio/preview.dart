@@ -14,13 +14,12 @@ class PhotoCanvas extends StatefulWidget {
     super.key,
     required this.photo,
     required this.layer,
-    required this.overlay,
     required this.compact,
     this.fullscreen = false,
   });
   final Photo photo;
   final Layer? layer;
-  final bool overlay, compact, fullscreen;
+  final bool compact, fullscreen;
 
   @override
   State<PhotoCanvas> createState() => _PhotoCanvasState();
@@ -287,7 +286,6 @@ class _PhotoCanvasState extends State<PhotoCanvas>
                         child: PhotoCanvas(
                           photo: widget.photo,
                           layer: widget.layer,
-                          overlay: widget.layer?.overlay ?? widget.overlay,
                           compact: widget.compact,
                           fullscreen: true,
                         ),
@@ -308,8 +306,6 @@ class _PhotoCanvasState extends State<PhotoCanvas>
     final compact = widget.compact;
     final photo = widget.photo;
     final margin = compact ? 12.0 : 32.0;
-    final switching =
-        widget.layer != null && widget.layer!.overlay != widget.overlay;
     final showFileInfo = !desktop && !compact && !widget.fullscreen;
     final top = compact && !widget.fullscreen ? 10.0 : margin;
     return ColoredBox(
@@ -330,35 +326,6 @@ class _PhotoCanvasState extends State<PhotoCanvas>
                 child: AnimatedBuilder(
                   animation: transitions,
                   builder: picture,
-                ),
-              ),
-            ),
-          ),
-          IgnorePointer(
-            child: Center(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: switching ? 1 : 0),
-                duration: switching
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                builder: (context, opacity, child) => opacity == 0
-                    ? const SizedBox.shrink()
-                    : Opacity(opacity: opacity, child: child),
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(14),
-                    child: SizedBox.square(
-                      dimension: 24,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2.5,
-                      ),
-                    ),
-                  ),
                 ),
               ),
             ),

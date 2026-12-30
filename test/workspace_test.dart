@@ -137,7 +137,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('打开示例照片'));
     await waitForLayer();
+    final firstFrame = tester.getRect(find.byKey(const ValueKey('bar')));
     await capture('studio');
+    final settled = tester.getRect(find.byKey(const ValueKey('bar')));
+    expect(settled.width, greaterThan(firstFrame.width));
+    expect(settled.height, greaterThan(firstFrame.height));
     expect(find.text('关闭照片'), findsOneWidget);
     expect(
       tester.getSize(find.widgetWithText(OutlinedButton, '关闭照片')),
@@ -146,11 +150,8 @@ void main() {
     expect(find.text('LEICA SL3'), findsOneWidget);
     await tester.tap(find.text('照片叠加'));
     await tester.pump();
-    expect(
-      tester.widget<PhotoCanvas>(find.byType(PhotoCanvas)).overlay,
-      isTrue,
-    );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const ValueKey('bar')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     await tester.tap(find.text('底部横条'));
     await tester.pump();
     await tester.tap(find.text('照片叠加'));
@@ -197,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('底部横条'));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     await capture('phone');
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(
@@ -263,8 +264,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(PhotoCanvas), findsOneWidget);
     expect(tester.element(settingsButton), same(settingsBeforeClose));
-    expect(find.text('JPEG  ·  PNG'), findsOneWidget);
+    final format = find.text('JPEG  ·  PNG');
+    final entering = tester.getRect(format);
     await tester.pumpAndSettle();
+    expect(tester.getRect(format).width, greaterThan(entering.width));
     expect(find.byType(PhotoCanvas), findsNothing);
     expect(find.text('打开照片'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

@@ -168,15 +168,9 @@ class _WorkspaceState extends State<Workspace> {
       }
       final next = await PhotoFiles.open(path);
       if (!mounted) return;
-      previewId++;
       _resetLocation();
       mark.selected.remove('gps');
-      setState(() {
-        photo = next;
-        layer = null;
-        loadError = null;
-      });
-      await _preview();
+      await _preview(opening: next);
     } catch (e) {
       if (!mounted) return;
       final message = _failure(e, 'unsupported');
@@ -190,26 +184,29 @@ class _WorkspaceState extends State<Workspace> {
     }
   }
 
-  Future<void> _preview() async {
-    final current = photo;
+  Future<void> _preview({Photo? opening}) async {
+    final current = opening ?? photo;
     final id = ++previewId;
-    if (current == null ||
-        tool != Tool.mark ||
-        current.invalid != null ||
-        (mark.selected.contains('gps') && geoError != null)) {
-      setState(() => layer = null);
-      return;
-    }
-    // A late result must never replace the user's latest selection.
-    try {
-      final next = await mark.preview(current);
-      if (mounted && previewId == id) setState(() => layer = next);
-    } catch (e) {
-      if (mounted && previewId == id) {
-        setState(() => layer = null);
-        _notify(_failure(e, 'failed'));
+    Layer? next;
+    if (current != null &&
+        tool == Tool.mark &&
+        current.invalid == null &&
+        !(mark.selected.contains('gps') && geoError != null)) {
+      try {
+        next = await mark.preview(current);
+      } catch (e) {
+        if (mounted && previewId == id) _notify(_failure(e, 'failed'));
       }
     }
+    if (!mounted || previewId != id) return;
+    // Publish the photo and its initial layer together so the first frame fits.
+    setState(() {
+      if (opening != null) {
+        photo = opening;
+        loadError = null;
+      }
+      layer = next;
+    });
   }
 
   void _refresh() {
@@ -420,7 +417,11 @@ class _WorkspaceState extends State<Workspace> {
                 key: const ValueKey('closePhoto'),
                 tooltip: context.tr('closePhoto'),
                 onPressed: _closePhoto,
-                icon: Icon(Icons.close_rounded, size: 21, color: context.subtle),
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 21,
+                  color: context.subtle,
+                ),
               ),
             IconButton(
               key: const ValueKey('settings'),
@@ -510,7 +511,6 @@ class _WorkspaceState extends State<Workspace> {
             key: ObjectKey(item),
             photo: item,
             layer: layer,
-            overlay: mark.overlay,
             compact: compact,
           );
     final body = AbsorbPointer(
