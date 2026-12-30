@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../i18n/strings.dart';
 import '../services/geocoding.dart';
 import '../services/native_core.dart';
 import '../services/photo_files.dart';
+import 'about_dialog.dart';
 import 'design.dart';
 import 'inspector.dart';
 import 'import_panel.dart';
@@ -40,6 +42,44 @@ class _WorkspaceState extends State<Workspace> {
   GeoError? geoError;
   String? loadError;
   int previewId = 0, lookupId = 0;
+
+  static const _menu = MethodChannel('exif_helper/menu');
+  bool _aboutOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.isMacOS) _menu.setMethodCallHandler(_handleMenu);
+  }
+
+  @override
+  void dispose() {
+    if (Platform.isMacOS) _menu.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  Future<void> _handleMenu(MethodCall call) async {
+    switch (call.method) {
+      case 'settings':
+        if (!busy && !_aboutOpen && ModalRoute.isCurrentOf(context) == true) {
+          _settings();
+        }
+      case 'about':
+        await _about();
+      default:
+        throw MissingPluginException(call.method);
+    }
+  }
+
+  Future<void> _about() async {
+    if (_aboutOpen) return;
+    _aboutOpen = true;
+    try {
+      await showExifAboutDialog(context);
+    } finally {
+      _aboutOpen = false;
+    }
+  }
 
   void _notify(String text) {
     ScaffoldMessenger.of(context)
@@ -272,6 +312,7 @@ class _WorkspaceState extends State<Workspace> {
       mode: widget.themeMode,
       onSettings: widget.onSettings,
       onSample: () => _open(sample: true),
+      onAbout: _about,
     ),
   );
 

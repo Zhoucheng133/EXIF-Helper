@@ -1,6 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'design.dart';
+
+Future<void> showExifAboutDialog(BuildContext context) async {
+  final info = await PackageInfo.fromPlatform();
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (_) => ExifAboutDialog(
+      version: info.version,
+      onGitHub: () => launchUrl(
+        Uri.parse('https://github.com/Zhoucheng133/EXIF-Helper'),
+        mode: LaunchMode.externalApplication,
+      ),
+    ),
+  );
+}
 
 class ExifAboutDialog extends StatelessWidget {
   const ExifAboutDialog({

@@ -3,6 +3,18 @@ import FlutterMacOS
 import window_manager
 
 class MainFlutterWindow: NSWindow {
+  private var menuChannel: FlutterMethodChannel?
+
+  @IBAction func openExifSettings(_ sender: Any?) {
+    makeKeyAndOrderFront(nil)
+    menuChannel?.invokeMethod("settings", arguments: nil)
+  }
+
+  @IBAction func openExifAbout(_ sender: Any?) {
+    makeKeyAndOrderFront(nil)
+    menuChannel?.invokeMethod("about", arguments: nil)
+  }
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.backgroundColor = NSColor.clear
@@ -11,6 +23,8 @@ class MainFlutterWindow: NSWindow {
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
 
+    menuChannel = FlutterMethodChannel(
+      name: "exif_helper/menu", binaryMessenger: flutterViewController.engine.binaryMessenger)
     RegisterGeneratedPlugins(registry: flutterViewController)
 
     super.awakeFromNib()
