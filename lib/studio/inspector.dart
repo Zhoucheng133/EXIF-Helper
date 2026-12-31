@@ -318,7 +318,7 @@ class _Field extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: dense ? 40 : 43),
+          constraints: BoxConstraints(minHeight: dense ? 46 : 48),
           child: Row(
             children: [
               Icon(icons[name], size: 18, color: ink),
@@ -347,7 +347,7 @@ class _Field extends StatelessWidget {
               if (checked != null) ...[
                 const SizedBox(width: 8),
                 SizedBox(
-                  width: 34,
+                  width: 42,
                   child: FittedBox(
                     child: Switch(
                       padding: EdgeInsets.zero,
