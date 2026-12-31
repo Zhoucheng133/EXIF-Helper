@@ -313,9 +313,7 @@ class _Field extends StatelessWidget {
     final ink = missing
         ? context.subtle.withValues(alpha: .58)
         : context.subtle;
-    return Semantics(
-      checked: checked,
-      enabled: onTap != null || checked == null,
+    return MergeSemantics(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
@@ -347,29 +345,18 @@ class _Field extends StatelessWidget {
                 ),
               ),
               if (checked != null) ...[
-                const SizedBox(width: 14),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
+                const SizedBox(width: 8),
+                SizedBox(
                   width: 34,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: checked!
-                        ? context.colors.primary
-                        : missing
-                        ? context.border
-                        : context.subtle.withValues(alpha: .45),
-                  ),
-                  alignment: checked!
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  padding: const EdgeInsets.all(3),
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
+                  child: FittedBox(
+                    child: Switch(
+                      padding: EdgeInsets.zero,
+                      splashRadius: 0,
+                      mouseCursor: SystemMouseCursors.basic,
+                      value: checked!,
+                      onChanged: onTap == null ? null : (_) => onTap!(),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: SizedBox.square(dimension: 14),
                   ),
                 ),
               ],
