@@ -1,7 +1,7 @@
 name: exif_helper
 description: "EXIF Helper"
 publish_to: 'none'
-version: 2.0.2
+version: 2.0.3
 
 environment:
   sdk: ^3.10.0
