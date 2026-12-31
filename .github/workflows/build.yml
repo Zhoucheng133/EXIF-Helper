@@ -15,18 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: android
-            runner: ubuntu-24.04
-            library: android/app/src/main/jniLibs
           - platform: ios
             runner: macos-15
-            library: 'ios/*.xcframework/**'
           - platform: macos
             runner: macos-15
-            library: macos/image.dylib
           - platform: windows
             runner: windows-2022
-            library: windows/image.dll
     defaults:
       run:
         shell: bash
@@ -41,21 +35,6 @@ jobs:
           go-version: '1.25.x'
           cache-dependency-path: core/go.sum
 
-      - uses: actions/setup-java@v4
-        if: matrix.platform == 'android'
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Select Android NDK
-        if: matrix.platform == 'android'
-        run: |
-          version=28.2.13676358
-          if [[ ! -d "$ANDROID_HOME/ndk/$version" ]]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$version"
-          fi
-          echo "NDK_PATH=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
-
       - name: Select MinGW-w64
         if: matrix.platform == 'windows'
         run: |
@@ -67,12 +46,6 @@ jobs:
       - name: Build core
         run: bash build_core.sh "${{ matrix.platform }}"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: core-${{ matrix.platform }}
-          path: ${{ matrix.library }}
-          if-no-files-found: error
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -80,18 +53,6 @@ jobs:
           cache: true
 
       - run: flutter pub get
-
-      - name: Build Android APKs and App Bundle
-        if: matrix.platform == 'android'
-        run: |
-          flutter build apk --release --split-per-abi
-          for abi in arm64-v8a armeabi-v7a x86_64; do
-            apk="build/app/outputs/flutter-apk/app-$abi-release.apk"
-            unzip -tq "$apk" "lib/$abi/image.so"
-          done
-          flutter build appbundle --release
-          mkdir -p dist
-          cp build/app/outputs/flutter-apk/*-release.apk build/app/outputs/bundle/release/*.aab dist/
 
       - name: Package unsigned iOS app
         if: matrix.platform == 'ios'
@@ -143,12 +104,8 @@ jobs:
       - name: Assemble release assets
         run: |
           mkdir release
-          cp artifacts/EXIF-Helper-android/*.{apk,aab} release/
           cp artifacts/EXIF-Helper-ios/*.ipa artifacts/EXIF-Helper-macos/*.zip release/
           (cd artifacts/EXIF-Helper-windows && zip -qr ../../release/EXIF-Helper-Windows-x64.zip .)
-          for platform in android ios macos windows; do
-            (cd "artifacts/core-$platform" && zip -qr "../../release/core-$platform.zip" .)
-          done
 
       - name: Create version tag and release
         env:

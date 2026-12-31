@@ -22,6 +22,6 @@ done
 
 mkdir -p "$output_dir"
 for abi in "${abis[@]}"; do
-  cp "$source_dir/app-$abi-release.apk" "$output_dir/EXIF-Helper-$abi.apk"
+  cp "$source_dir/app-$abi-release.apk" "$output_dir/EXIF-Helper-Android-$abi.apk"
 done
 echo "APK 已保存到 $PWD/$output_dir"
