@@ -61,19 +61,31 @@ class _PreferencesState extends State<Preferences> {
                 ),
               ],
             ),
-            const Divider(height: 25),
-            ListTile(
-              leading: const Icon(Icons.landscape_outlined),
-              title: Text(context.tr('restoreSample')),
-              onTap: () {
-                Navigator.pop(context);
-                widget.onSample();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text(context.tr('about')),
-              onTap: widget.onAbout,
+            const SizedBox(height: 20),
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                border: Border.all(color: context.border),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.landscape_outlined),
+                    title: Text(context.tr('restoreSample')),
+                    onTap: () {
+                      Navigator.pop(context);
+                      widget.onSample();
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(context.tr('about')),
+                    onTap: widget.onAbout,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

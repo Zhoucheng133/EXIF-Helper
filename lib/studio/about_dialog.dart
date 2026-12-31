@@ -65,10 +65,12 @@ class ExifAboutDialog extends StatelessWidget {
                       style: title.copyWith(color: colors.primary),
                     ),
                     const SizedBox(height: 24),
-                    Material(
-                      color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(16),
+                    Container(
                       clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: context.border),
+                      ),
                       child: ListTileTheme.merge(
                         iconColor: colors.primary,
                         titleTextStyle: title,
@@ -89,11 +91,7 @@ class ExifAboutDialog extends StatelessWidget {
                               ),
                               onTap: onGitHub,
                             ),
-                            Divider(
-                              height: 1,
-                              indent: 48,
-                              color: colors.outlineVariant,
-                            ),
+                            Divider(height: 1),
                             ListTile(
                               leading: const Icon(Icons.description_outlined),
                               title: Text(
